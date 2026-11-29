@@ -123,7 +123,7 @@ int CMP3::PlayMP3(const char *pszSong)
 		SOP(FSOUND_OUTPUT_DSOUND);
 		SBS(200);
 		SDRV(0);
-		INIT(44100, 1, 0); // we need just one channel, multiple mp3s at a time would be, erm, strange...	
+		INIT(48000, 1, 0); // we need just one channel, multiple mp3s at a time would be, erm, strange...	
 	}				//AJH not for really cool effects, say walking past cars in a street playing different tunes
 
 	// leave out the FSOUND_LOOP_NORMAL to play the mp3 only once
