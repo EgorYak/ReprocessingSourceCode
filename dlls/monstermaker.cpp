@@ -184,7 +184,15 @@ void CMonsterMaker::MakeMonster()
 
 	CBaseEntity* pList[2];
 	int count = UTIL_EntitiesInBox(pList, 2, mins, maxs, FL_CLIENT | FL_MONSTER);
-	if (0 != count)
+	int deadcount = 0;
+	for (int i = 0; i != count; i++)
+	{
+		// dead and dying monsters have no collision now
+		// so no need to worry about stuck in dead body
+		if (pList[i] && !pList[i]->IsAlive())
+			deadcount++;
+	}
+	if (0 != count && deadcount != count)
 	{
 		// don't build a stack of monsters!
 		return;

@@ -2577,7 +2577,7 @@ void CBaseMonster::MonsterInit()
 	pev->nextthink = gpGlobals->time + 0.1;
 	SetUse(&CBaseMonster::MonsterUse);
 
-	ForceGatherConditions();
+	//ForceGatherConditions();
 }
 
 //=========================================================
