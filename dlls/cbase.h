@@ -313,7 +313,7 @@ public:
 		Vector				ChildOldAngles;  //old child angles
 		Vector 				pParentAngles;	//temp container for save parent angles
 		Vector 				pParentOrigin;	//temp container for save parent origin
-		CBaseEntity			*m_pParent;   	//pointer to parent entity
+		EHANDLE			m_pParent;   	//pointer to parent entity
 		int				m_iParent;    	//name of parent
 		void				SetParent(int m_iNewParent);
 		virtual void 			SetParent(void) { SetParent(m_iParent); }

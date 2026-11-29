@@ -765,7 +765,7 @@ TYPEDESCRIPTION CBaseEntity::m_SaveData[] =
 		DEFINE_FIELD(CBaseEntity, ChildOffsetOrigin, FIELD_VECTOR),
 		DEFINE_FIELD(CBaseEntity, ChildOldAngles, FIELD_VECTOR),
 		DEFINE_FIELD(CBaseEntity, ChildOffsetAngles, FIELD_VECTOR),
-		DEFINE_FIELD(CBaseEntity, m_pParent, FIELD_CLASSPTR),
+		DEFINE_FIELD(CBaseEntity, m_pParent, FIELD_EHANDLE),
 		DEFINE_FIELD(CBaseEntity, m_iParent, FIELD_STRING),
 
 		DEFINE_FIELD(CBaseEntity, m_pfnThink, FIELD_FUNCTION), // UNDONE: Build table of these!!!

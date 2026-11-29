@@ -80,7 +80,7 @@ bool CMP3::Update()
 	if (m_iIsPlaying)
 	{
 		float vol = CVAR_GET_FLOAT("mp3volume");
-		SVL(m_iChannel, vol * 100);
+		SVL(m_iChannel, vol * 255);
 		//if (GCP(m_Stream) == 0)
 		//{
 		//	gEngfuncs.Con_Printf("end of track\n");
@@ -139,7 +139,7 @@ int CMP3::PlayMP3(const char *pszSong)
 	//gEngfuncs.Con_Printf("mp3volume =  %f\n", vol);
 	if (m_Stream) {
 		m_iChannel = SPLAY(FSOUND_FREE, m_Stream);
-		SVL(m_iChannel, vol * 100);
+		SVL(m_iChannel, vol * 255);
 		m_iIsPlaying = 1;
 		return 1;
 
