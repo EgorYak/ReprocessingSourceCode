@@ -50,6 +50,7 @@ public:
 	int		m_iIsPlaying;
 	bool	m_bPaused;
 	char	m_szSong[256];
+	int		m_iChannel;
 };
 
 extern CMP3 gMP3;

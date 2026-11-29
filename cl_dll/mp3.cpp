@@ -80,7 +80,7 @@ bool CMP3::Update()
 	if (m_iIsPlaying)
 	{
 		float vol = CVAR_GET_FLOAT("mp3volume");
-		SVL(0, vol * 100);
+		SVL(m_iChannel, vol * 255);
 		//if (GCP(m_Stream) == 0)
 		//{
 		//	gEngfuncs.Con_Printf("end of track\n");
@@ -96,7 +96,7 @@ void CMP3::PauseMP3(bool pause)
 	if (m_iIsPlaying && pause != m_bPaused)
 	{
 		//gEngfuncs.Con_Printf("paused mus %d\n", pause);
-		SP(0, pause);
+		SP(m_iChannel, pause);
 		m_bPaused = pause;
 	}
 }
@@ -138,8 +138,8 @@ int CMP3::PlayMP3(const char *pszSong)
 	float vol = CVAR_GET_FLOAT("mp3volume");
 	//gEngfuncs.Con_Printf("mp3volume =  %f\n", vol);
 	if (m_Stream) {
-		SPLAY(0, m_Stream);
-		SVL(0, vol*100);
+		m_iChannel = SPLAY(FSOUND_FREE, m_Stream);
+		SVL(m_iChannel, vol * 255);
 		m_iIsPlaying = 1;
 		return 1;
 
