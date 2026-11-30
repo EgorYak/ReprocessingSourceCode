@@ -292,16 +292,6 @@ void CHassault::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDi
 			pev->health = -flDamage;
 			SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 
-			switch (RANDOM_LONG(0, 1))
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			}
-
 			m_bHeadshot = true;
 			SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
 			CGib::SpawnHeadGib(pev);
@@ -323,16 +313,6 @@ bool CHassault::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, floa
 	{
 		pev->health = -flDamage;
 		SetBodygroup(HEAD_GROUP, HEAD_SHOT);
-
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
 
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
@@ -359,7 +339,10 @@ void CHassault::HandleAnimEvent(MonsterEvent_t *pEvent)
 	case HASSAULT_AE_RELOAD:
 		EMIT_SOUND(ENT(pev), CHAN_WEAPON, "hAssault/gr_reload1.wav", 1, ATTN_NORM);
 		if (FBitSet(pev->weapons, 1))
+		{
+			pev->framerate *= 3;
 			m_cAmmoLoaded = 3;
+		}
 		else
 			m_cAmmoLoaded = 100;
 		ClearConditions(bits_COND_NO_AMMO_LOADED);
@@ -707,6 +690,19 @@ void CHassault::GrenadeShoot(void)
 //=========================================================
 void CHassault::DeathSound(void)
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	EMIT_SOUND(ENT(pev), CHAN_VOICE, RANDOM_SOUND_ARRAY(pDeathSounds), 1, ATTN_IDLE);
 }
 

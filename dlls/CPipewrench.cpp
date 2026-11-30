@@ -447,6 +447,7 @@ void CShowel::BigSwing()
 		m_flNextPrimaryAttack = GetNextAttackDelay(1.0);
 		m_flNextSecondaryAttack = GetNextAttackDelay(1.0);
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
+		m_pPlayer->pev->punchangle.x -= 5;
 	}
 }
 

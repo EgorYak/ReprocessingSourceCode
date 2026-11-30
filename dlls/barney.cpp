@@ -527,16 +527,6 @@ bool CBarney::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, float 
 		else
 			pev->body += 4;
 
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
-
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
 		m_bHeadshot = 1;
@@ -615,6 +605,19 @@ void CBarney::PainSound()
 //=========================================================
 void CBarney::DeathSound()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch (RANDOM_LONG(0, 2))
 	{
 	case 0:
@@ -671,16 +674,6 @@ void CBarney::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDir,
 				SetBodygroup(BARNEY_HEAD_GROUP, HEAD_SHOT);
 			else
 				pev->body += 4;
-
-			switch (RANDOM_LONG(0, 1))
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			}
 
 			m_bHeadshot = true;
 			SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
@@ -1166,6 +1159,19 @@ void CEvilBarney::AlertSound()
 //=========================================================
 void CEvilBarney::DeathSound()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch (RANDOM_LONG(0, 3))
 	{
 	case 0:
@@ -1310,16 +1316,6 @@ bool CEvilBarney::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, fl
 			SetBodygroup(BARNEY_HEAD_GROUP, HEAD_SHOT);
 		else
 			pev->body += 4;
-
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
 
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);

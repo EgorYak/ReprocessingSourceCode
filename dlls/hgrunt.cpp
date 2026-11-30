@@ -674,16 +674,6 @@ void CHGrunt::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDir,
 			pev->health = -flDamage;
 			SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 
-			switch (RANDOM_LONG(0, 1))
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			}
-
 			m_bHeadshot = true;
 			SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
 			CGib::SpawnHeadGib(pev);
@@ -714,16 +704,6 @@ bool CHGrunt::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, float 
 	{
 		pev->health = -flDamage;
 		SetBodygroup(HEAD_GROUP, HEAD_SHOT);
-
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
 
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
@@ -1437,6 +1417,19 @@ void CHGrunt::PainSound()
 //=========================================================
 void CHGrunt::DeathSound()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch (RANDOM_LONG(0, 2))
 	{
 	case 0:
@@ -3014,16 +3007,6 @@ void CNamGrunt::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDi
 			pev->health = -flDamage;
 			SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 
-			switch (RANDOM_LONG(0, 1))
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			}
-
 			m_bHeadshot = true;
 			SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
 			CGib::SpawnHeadGib(pev);
@@ -3045,16 +3028,6 @@ bool CNamGrunt::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, floa
 	{
 		pev->health = -flDamage;
 		SetBodygroup(HEAD_GROUP, HEAD_SHOT);
-
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
 
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
@@ -3092,6 +3065,19 @@ void CNamGrunt::PainSound()
 //=========================================================
 void CNamGrunt::DeathSound()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch (RANDOM_LONG(0, 2))
 	{
 	case 0:
@@ -3386,16 +3372,6 @@ void CVCGrunt::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDir
 		{
 			SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 
-			switch (RANDOM_LONG(0, 1))
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			}
-
 			m_bHeadshot = true;
 			SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
 			CGib::SpawnHeadGib(pev);
@@ -3416,16 +3392,6 @@ bool CVCGrunt::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, float
 	if (!m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
 		SetBodygroup(HEAD_GROUP, HEAD_SHOT);
-
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
 
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
@@ -3463,6 +3429,19 @@ void CVCGrunt::PainSound()
 //=========================================================
 void CVCGrunt::DeathSound()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch (RANDOM_LONG(0, 2))
 	{
 	case 0:

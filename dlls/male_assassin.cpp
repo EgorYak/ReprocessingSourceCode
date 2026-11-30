@@ -650,16 +650,6 @@ void CMOFAssassin :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector
 			pev->health = -flDamage;
 			SetBodygroup(MAssassinBodygroup::Heads, MAssassinHead::Headshot);
 
-			switch (RANDOM_LONG(0, 1))
-			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-				break;
-			}
-
 			m_bHeadshot = true;
 			SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
 			CGib::SpawnHeadGib(pev);
@@ -683,16 +673,6 @@ bool CMOFAssassin :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker
 	{
 		pev->health = -flDamage;
 		SetBodygroup(MAssassinBodygroup::Heads, MAssassinHead::Headshot);
-
-		switch (RANDOM_LONG(0, 1))
-		{
-		case 0:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		case 1:
-			EMIT_SOUND_DYN(ENT(pev), CHAN_AUTO, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
-			break;
-		}
 
 		CGib::SpawnHeadGib(pev);
 		SpawnBlood(m_vecHeadPos, BLOOD_COLOR_RED, 100);
@@ -1242,6 +1222,19 @@ void CMOFAssassin :: PainSound ()
 //=========================================================
 void CMOFAssassin :: DeathSound ()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch ( RANDOM_LONG(0,2) )
 	{
 	case 0:	
@@ -2673,6 +2666,19 @@ void CFassassin::Precache()
 //=========================================================
 void CFassassin::DeathSound()
 {
+	if (m_bHeadshot)
+	{
+		switch (RANDOM_LONG(0, 1))
+		{
+		case 0:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death1.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		case 1:
+			EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "hit/nohead_death2.wav", 1, ATTN_NORM, 0, RANDOM_LONG(97, 101));
+			break;
+		}
+		return;
+	}
 	switch (RANDOM_LONG(0, 3))
 	{
 	case 0:

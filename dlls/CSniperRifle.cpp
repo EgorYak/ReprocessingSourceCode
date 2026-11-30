@@ -168,6 +168,7 @@ void CSniperRifle::PrimaryAttack()
 
 	m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 2.0f;
 	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 2.0f;
+	m_pPlayer->pev->punchangle.x -= 2;
 }
 
 void CSniperRifle::SecondaryAttack()
