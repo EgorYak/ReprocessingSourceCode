@@ -95,6 +95,8 @@ cvar_t* cl_righthand = nullptr;
 // HACK - reg server cvars on client for saving their values
 cvar_t* flashlight_style = NULL;
 cvar_t* sk_adv_recoil = NULL;
+// for some tests
+cvar_t* showtriggers = NULL;
 
 void ShutdownInput();
 
@@ -403,6 +405,8 @@ void CHud::Init()
 	// HACK - add server cvars on client to preserve values
 	flashlight_style = CVAR_CREATE( "flashlight_style", "0", FCVAR_ARCHIVE );
 	sk_adv_recoil = CVAR_CREATE("sk_adv_recoil", "1", FCVAR_ARCHIVE);
+	// test stuff
+	showtriggers = CVAR_CREATE("showtriggers", "0", FCVAR_ARCHIVE);
 
 	m_pSpriteList = NULL;
 

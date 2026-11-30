@@ -455,8 +455,7 @@ void CBaseEntity::ProcessChild(void)
 
 void CBaseEntity::Activate()
 {
-	if(!m_pParent)
-		SetParent();//set all parents
+	
 }
 
 

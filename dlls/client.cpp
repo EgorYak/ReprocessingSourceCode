@@ -730,6 +730,28 @@ void ServerActivate(edict_t* pEdictList, int edictCount, int clientMax)
 	// Every call to ServerActivate should be matched by a call to ServerDeactivate
 	g_serveractive = 1;
 
+	// parent all entyties
+	for (i = 0; i < edictCount; i++)
+	{
+		if (0 != pEdictList[i].free)
+			continue;
+
+		// Clients aren't necessarily initialized until ClientPutInServer()
+		if ((i > 0 && i <= clientMax) || !pEdictList[i].pvPrivateData)
+			continue;
+
+		pClass = CBaseEntity::Instance(&pEdictList[i]);
+		// Parent this entity if it's got a class & isn't dormant
+		if (pClass && (pClass->pev->flags & FL_DORMANT) == 0)
+		{
+			if (!pClass->m_pParent)
+				pClass->SetParent();//set all parents
+		}
+		else
+		{
+			ALERT(at_console, "Can't parent %s\n", STRING(pEdictList[i].v.classname));
+		}
+	}
 	// Clients have not been initialized yet
 	for (i = 0; i < edictCount; i++)
 	{

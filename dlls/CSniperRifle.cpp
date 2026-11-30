@@ -98,6 +98,7 @@ void CSniperRifle::WeaponIdle()
 	{
 		SendWeaponAnim( SNIPERRIFLE_RELOAD2 );
 		m_bReloading = false;
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.6;
 	}
 
 	if( m_flTimeWeaponIdle < UTIL_WeaponTimeBase() )
