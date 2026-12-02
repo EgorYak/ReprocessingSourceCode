@@ -1265,7 +1265,11 @@ void CBaseTrigger::HurtTouch(CBaseEntity* pOther)
 	// leaving the trigger
 
 	fldmg = pev->dmg * 0.5; // 0.5 seconds worth of damage, pev->dmg is damage/second
-
+	if (pev->dmg < 0)
+	{
+		if (pOther->IsPlayer() && (pOther->pev->health == 0 || !pOther->IsAlive()))
+			fldmg = 0;
+	}
 
 	// JAY: Cut this because it wasn't fully realized.  Damage is simpler now.
 #if 0
@@ -1811,6 +1815,7 @@ void CChangeLevel::ChangeLevelNow(CBaseEntity* pActivator)
 		strcpy(st_szNextSpot, m_szLandmarkName);
 		gpGlobals->vecLandmarkOffset = VARS(pentLandmark)->origin;
 	}
+	SET_VIEW(pPlayer->edict(), pPlayer->edict());
 	//	ALERT( at_console, "Level touches %d levels\n", ChangeList( levels, 16 ) );
 	ALERT(at_console, "CHANGE LEVEL: %s %s\n", st_szNextMap, st_szNextSpot);
 	CHANGE_LEVEL(st_szNextMap, st_szNextSpot);

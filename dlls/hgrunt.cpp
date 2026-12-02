@@ -2820,6 +2820,7 @@ public:
 	void DeathSound() override;
 	void PainSound() override;
 	void IdleSound() override;
+	void SetActivity(Activity NewActivity) override;
 	void Killed(entvars_t* pevAttacker, int iGib) override;
 	int Classify() { return CLASS_ALIEN_MILITARY; };
 	void HandleAnimEvent(MonsterEvent_t* pEvent) override;
@@ -2908,6 +2909,101 @@ void CNamGrunt::Spawn()
 	CTalkMonster::g_talkWaitTime = 0;
 
 	MonsterInit();
+}
+
+//=========================================================
+// SetActivity
+//=========================================================
+void CNamGrunt::SetActivity(Activity NewActivity)
+{
+	int iSequence = ACTIVITY_NOT_AVAILABLE;
+	void* pmodel = GET_MODEL_PTR(ENT(pev));
+
+	switch (NewActivity)
+	{
+	case ACT_RANGE_ATTACK1:
+		// grunt is either shooting standing or shooting crouched
+		if (FBitSet(pev->weapons, HGRUNT_9MMAR))
+		{
+			if (m_fStanding)
+			{
+				// get aimable sequence
+				iSequence = LookupSequence("standing_mp5");
+			}
+			else
+			{
+				// get crouching shoot
+				iSequence = LookupSequence("crouching_mp5");
+			}
+		}
+		else
+		{
+			if (m_fStanding)
+			{
+				// get aimable sequence
+				iSequence = LookupSequence("standing_shotgun");
+			}
+			else
+			{
+				// get crouching shoot
+				iSequence = LookupSequence("crouching_shotgun");
+			}
+		}
+		break;
+	case ACT_RUN:
+		if (pev->health <= HGRUNT_LIMP_HEALTH)
+		{
+			// limp!
+			iSequence = LookupActivity(ACT_RUN_HURT);
+		}
+		else
+		{
+			iSequence = LookupActivity(NewActivity);
+		}
+		break;
+	case ACT_WALK:
+		if (pev->health <= HGRUNT_LIMP_HEALTH)
+		{
+			// limp!
+			iSequence = LookupActivity(ACT_WALK_HURT);
+		}
+		else
+		{
+			iSequence = LookupActivity(NewActivity);
+		}
+		break;
+	case ACT_IDLE:
+		if (m_MonsterState == MONSTERSTATE_COMBAT)
+		{
+			NewActivity = ACT_IDLE_ANGRY;
+		}
+		iSequence = LookupActivity(NewActivity);
+		break;
+	default:
+		iSequence = LookupActivity(NewActivity);
+		break;
+	}
+
+	m_Activity = NewActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
+
+	// Set to the desired anim, or default anim if the desired is not present
+	if (iSequence > ACTIVITY_NOT_AVAILABLE)
+	{
+		if (pev->sequence != iSequence || !m_fSequenceLoops)
+		{
+			pev->frame = 0;
+		}
+
+		pev->sequence = iSequence; // Set to the reset anim (if it's there)
+		ResetSequenceInfo();
+		SetYawSpeed();
+	}
+	else
+	{
+		// Not available try to get default anim
+		ALERT(at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), NewActivity);
+		pev->sequence = 0; // Set to the reset anim (if it's there)
+	}
 }
 
 //=========================================================
@@ -3202,6 +3298,7 @@ public:
 	void DeathSound() override;
 	void PainSound() override;
 	void IdleSound() override;
+	void SetActivity(Activity NewActivity) override;
 	int Classify() { return CLASS_ALIEN_MILITARY; };
 	void HandleAnimEvent(MonsterEvent_t* pEvent) override;
 	void GibMonster() override;
@@ -3277,6 +3374,101 @@ void CVCGrunt::Spawn()
 	CTalkMonster::g_talkWaitTime = 0;
 
 	MonsterInit();
+}
+
+//=========================================================
+// SetActivity
+//=========================================================
+void CVCGrunt::SetActivity(Activity NewActivity)
+{
+	int iSequence = ACTIVITY_NOT_AVAILABLE;
+	void* pmodel = GET_MODEL_PTR(ENT(pev));
+
+	switch (NewActivity)
+	{
+	case ACT_RANGE_ATTACK1:
+		// grunt is either shooting standing or shooting crouched
+		if (FBitSet(pev->weapons, HGRUNT_RPG))
+		{
+			if (m_fStanding)
+			{
+				// get aimable sequence
+				iSequence = LookupSequence("shootrpg7");
+			}
+			else
+			{
+				// get crouching shoot
+				iSequence = LookupSequence("crouch_shootrpg7");
+			}
+		}
+		else
+		{
+			if (m_fStanding)
+			{
+				// get aimable sequence
+				iSequence = LookupSequence("shootak47");
+			}
+			else
+			{
+				// get crouching shoot
+				iSequence = LookupSequence("crouch_shootak47");
+			}
+		}
+		break;
+	case ACT_RUN:
+		if (pev->health <= HGRUNT_LIMP_HEALTH)
+		{
+			// limp!
+			iSequence = LookupActivity(ACT_RUN_HURT);
+		}
+		else
+		{
+			iSequence = LookupActivity(NewActivity);
+		}
+		break;
+	case ACT_WALK:
+		if (pev->health <= HGRUNT_LIMP_HEALTH)
+		{
+			// limp!
+			iSequence = LookupActivity(ACT_WALK_HURT);
+		}
+		else
+		{
+			iSequence = LookupActivity(NewActivity);
+		}
+		break;
+	case ACT_IDLE:
+		if (m_MonsterState == MONSTERSTATE_COMBAT)
+		{
+			NewActivity = ACT_IDLE_ANGRY;
+		}
+		iSequence = LookupActivity(NewActivity);
+		break;
+	default:
+		iSequence = LookupActivity(NewActivity);
+		break;
+	}
+
+	m_Activity = NewActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
+
+	// Set to the desired anim, or default anim if the desired is not present
+	if (iSequence > ACTIVITY_NOT_AVAILABLE)
+	{
+		if (pev->sequence != iSequence || !m_fSequenceLoops)
+		{
+			pev->frame = 0;
+		}
+
+		pev->sequence = iSequence; // Set to the reset anim (if it's there)
+		ResetSequenceInfo();
+		SetYawSpeed();
+	}
+	else
+	{
+		// Not available try to get default anim
+		ALERT(at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), NewActivity);
+		pev->sequence = 0; // Set to the reset anim (if it's there)
+	}
 }
 
 //=========================================================
