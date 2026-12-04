@@ -1625,9 +1625,8 @@ bool CStudioModelRenderer::StudioDrawPlayer(int flags, entity_state_t* pplayer)
 
 	if (m_nPlayerIndex < 0 || m_nPlayerIndex >= gEngfuncs.GetMaxClients())
 		return false;
-
+	
 	int iShouldDrawLegs = (!g_iDrawLegs && m_pCurrentEntity == gEngfuncs.GetLocalPlayer()) ? 1 : 0;
-	/*
 	if (iShouldDrawLegs && !cam_thirdperson)
 	{
 		char modelname[256];
@@ -1639,7 +1638,6 @@ bool CStudioModelRenderer::StudioDrawPlayer(int flags, entity_state_t* pplayer)
 		//m_pRenderModel = IEngineStudio.Mod_ForName("models/player.mdl", 1);
 	}
 	else
-	*/
 		m_pRenderModel = IEngineStudio.SetupPlayerModel(m_nPlayerIndex);
 
 
@@ -1867,7 +1865,6 @@ void CStudioModelRenderer::StudioCalcAttachments()
 			VectorCopy(m_pCurrentEntity->attachment[i], gCutsceneCameraOrg);
 			//gEngfuncs.Con_Printf("%f, %f, %f = angles\n", resultang[0], resultang[1], resultang[2]);
 		}
-		/*
 		if (!strcmp("models/player.mdl", m_pCurrentEntity->model->name))
 		{
 			Vector resultang;
@@ -1900,7 +1897,6 @@ void CStudioModelRenderer::StudioCalcAttachments()
 			VectorCopy(resultang, gDeadCameraAng);
 			VectorCopy(m_pCurrentEntity->attachment[i], gDeadCameraOrg);
 		}
-		*/
 	}
 }
 

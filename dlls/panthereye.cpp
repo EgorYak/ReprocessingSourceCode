@@ -431,6 +431,8 @@ void CPanthereye::Spawn()
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_afCapability = bits_CAP_DOORS_GROUP;
 
+	m_bCanFallOffLedges = true;
+
 	MonsterInit();
 }
 

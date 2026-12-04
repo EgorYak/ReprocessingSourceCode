@@ -451,6 +451,8 @@ void CZombie::Spawn()
 
 	MonsterInit();
 
+	m_bCanFallOffLedges = true;
+
 	if (pev->spawnflags & SF_BURNING)
 	{
 		pev->effects |= EF_SNIPERLASER;
@@ -594,6 +596,8 @@ void CZombieBarney::Spawn()
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_afCapability = bits_CAP_DOORS_GROUP;
 
+	m_bCanFallOffLedges = true;
+
 	MonsterInit();
 }
 
@@ -643,6 +647,8 @@ void CZombieSoldier::Spawn()
 	m_flFieldOfView = 0.5;	  // indicates the width of this monster's forward view cone ( as a dotproduct result )
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_afCapability = bits_CAP_DOORS_GROUP;
+
+	m_bCanFallOffLedges = true;
 
 	MonsterInit();
 }
@@ -694,6 +700,8 @@ void CZombieGrunt::Spawn()
 	m_flFieldOfView = 0.5;	  // indicates the width of this monster's forward view cone ( as a dotproduct result )
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_afCapability = bits_CAP_DOORS_GROUP;
+
+	m_bCanFallOffLedges = true;
 
 	MonsterInit();
 }
@@ -1316,6 +1324,8 @@ void CZSlave::Spawn()
 	m_afCapability = bits_CAP_HEAR | bits_CAP_TURN_HEAD | bits_CAP_RANGE_ATTACK2 | bits_CAP_DOORS_GROUP;
 
 	m_voicePitch = RANDOM_LONG(70, 90);
+
+	m_bCanFallOffLedges = true;
 
 	MonsterInit();
 }

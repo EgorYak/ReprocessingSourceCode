@@ -269,7 +269,10 @@ void DLLEXPORT HUD_Frame(double time)
 	{
 		gEngfuncs.Cvar_SetValue("cl_lw", 0.0f);
 	}
-	if (gEngfuncs.pfnGetCvarFloat("r_drawlegs"))
+	//if (gEngfuncs.pfnGetCvarFloat("r_drawlegs"))
+	if (gHUD.m_Health.m_iHealth == 0)
+		g_iDrawLegs = 1;
+	else
 		g_iDrawLegs = 0;
 
 	if (gEngfuncs.GetClientTime() == gMP3.fMp3time && !gMP3.m_bPaused)

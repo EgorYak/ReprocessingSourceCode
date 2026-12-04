@@ -33,6 +33,7 @@
 #include "decals.h"
 #include "soundent.h"
 #include "gamerules.h"
+#include "server_move.h"
 
 #include "player.h" //Это понадобится нам для задекларирования новых определений
 
@@ -106,6 +107,7 @@ TYPEDESCRIPTION CBaseMonster::m_SaveData[] =
 		DEFINE_FIELD(CBaseMonster, m_bForceConditionsGather, FIELD_BOOLEAN),
 		DEFINE_FIELD(CBaseMonster,	m_bConditionsGathered, FIELD_BOOLEAN),
 		// vasiavasiavasia95
+		DEFINE_FIELD(CBaseMonster, m_bCanFallOffLedges, FIELD_BOOLEAN),
 
 		DEFINE_FIELD(CBaseMonster, m_bHeadshot, FIELD_BOOLEAN),
 
@@ -1623,6 +1625,8 @@ int CBaseMonster::CheckLocalMove(const Vector& vecStart, const Vector& vecEnd, C
 		DROP_TO_FLOOR(ENT(pev)); //make sure monster is on the floor!
 	}
 
+	const bool useCustomMove = m_bCanFallOffLedges;
+
 	//pev->origin.z = vecStartPos.z;//!!!HACKHACK
 
 	//	pev->origin = vecStart;
@@ -1649,7 +1653,14 @@ int CBaseMonster::CheckLocalMove(const Vector& vecStart, const Vector& vecEnd, C
 
 		//		UTIL_ParticleEffect ( pev->origin, g_vecZero, 255, 25 );
 
-		if (!WALK_MOVE(ENT(pev), flYaw, stepSize, WALKMOVE_CHECKONLY))
+		//if (!WALK_MOVE(ENT(pev), flYaw, stepSize, WALKMOVE_CHECKONLY))
+		bool moved;
+		if (useCustomMove)
+			moved = SV_StepDirection(ENT(pev), flYaw, stepSize);
+		else
+			moved = WALK_MOVE(ENT(pev), flYaw, stepSize, WALKMOVE_CHECKONLY) != 0;
+
+		if (!moved)
 		{ // can't take the next step, fail!
 
 			if (pflDist != NULL)
@@ -2495,13 +2506,28 @@ void CBaseMonster::MoveExecute(CBaseEntity* pTargetEnt, const Vector& vecDir, fl
 
 	const Vector originBeforeMove = pev->origin;
 
+	float flYaw = pev->angles.y;
+
 	float flTotal = m_flGroundSpeed * pev->framerate * flInterval;
 	float flStep;
 	while (flTotal > 0.001)
 	{
 		// don't walk more than 16 units or stairs stop working
 		flStep = V_min(16.0, flTotal);
-		UTIL_MoveToOrigin(ENT(pev), m_Route[m_iRouteIndex].vecLocation, flStep, MOVE_NORMAL);
+		if (m_bCanFallOffLedges)
+		{
+			WALK_MOVE(ENT(pev), flYaw, 0, WALKMOVE_NORMAL);
+
+			float flRadians = flYaw * (float)(M_PI / 180.0f);
+			Vector vecStep(std::cos(flRadians) * flStep, std::sin(flRadians) * flStep, 0);
+
+			if (!SV_MoveStep(ENT(pev), vecStep, true))
+				SV_NewChaseDir(ENT(pev), m_Route[m_iRouteIndex].vecLocation, flStep);
+		}
+		else
+		{
+			UTIL_MoveToOrigin(ENT(pev), m_Route[m_iRouteIndex].vecLocation, flStep, MOVE_NORMAL);
+		}
 		flTotal -= flStep;
 	}
 
