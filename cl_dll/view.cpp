@@ -1210,12 +1210,12 @@ void V_CalcNormalRefdef(struct ref_params_s* pparams)
 	cl_entity_t* player;
 	player = gEngfuncs.GetEntityByIndex(pparams->viewentity);
 	bool player_dead = (player->index == gEngfuncs.GetLocalPlayer()->index && gHUD.m_Health.m_iHealth == 0);
-	if (player_dead && gDeadCameraOrg != g_vecZero && !CL_IsThirdPerson())
+	if (player_dead && gDeadCameraOrg != g_vecZero && !g_iDrawLegs && !CL_IsThirdPerson())
 	{
 		IN_DeactivateMouse();
 		VectorCopy(gDeadCameraOrg, pparams->vieworg);
 		VectorCopy(gDeadCameraAng, pparams->viewangles);
-		gEngfuncs.Con_Printf("result = %f, %f, %f = angles\n", gDeadCameraAng[0], gDeadCameraAng[1], gDeadCameraAng[2]);
+		//gEngfuncs.Con_Printf("result = %f, %f, %f = angles\n", gDeadCameraAng[0], gDeadCameraAng[1], gDeadCameraAng[2]);
 	}
 	else
 	{

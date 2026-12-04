@@ -183,7 +183,7 @@ public:
 	// Draw entities bone hit boxes, etc?
 	cvar_t* m_pCvarDrawEntities;
 	// Show legs?
-	cvar_t* m_pCvarDrawLegs;
+	cvar_t* m_pCvarDeathCam;
 
 	// The entity which we are currently rendering.
 	cl_entity_t* m_pCurrentEntity;

@@ -52,7 +52,7 @@ void CStudioModelRenderer::Init()
 	m_pCvarHiModels = IEngineStudio.GetCvar("cl_himodels");
 	m_pCvarDeveloper = IEngineStudio.GetCvar("developer");
 	m_pCvarDrawEntities = IEngineStudio.GetCvar("r_drawentities");
-	m_pCvarDrawLegs = gEngfuncs.pfnRegisterVariable("r_drawlegs", "1", 0);
+	m_pCvarDeathCam = gEngfuncs.pfnRegisterVariable("r_deathcam", "1", 0);
 
 	m_pChromeSprite = IEngineStudio.GetChromeSprite();
 
@@ -79,7 +79,7 @@ CStudioModelRenderer::CStudioModelRenderer()
 	m_pCvarHiModels = NULL;
 	m_pCvarDeveloper = NULL;
 	m_pCvarDrawEntities = NULL;
-	m_pCvarDrawLegs = NULL;
+	m_pCvarDeathCam = NULL;
 	m_pChromeSprite = NULL;
 	m_pStudioModelCount = NULL;
 	m_pModelsDrawn = NULL;
@@ -1629,8 +1629,8 @@ bool CStudioModelRenderer::StudioDrawPlayer(int flags, entity_state_t* pplayer)
 	int iShouldDrawLegs = (!g_iDrawLegs && m_pCurrentEntity == gEngfuncs.GetLocalPlayer()) ? 1 : 0;
 	if (iShouldDrawLegs && !cam_thirdperson)
 	{
-		char modelname[256];
-		strcpy(modelname, IEngineStudio.SetupPlayerModel(m_nPlayerIndex)->name);
+		char modelname[256] = "models/player.mdl";
+		//strcpy(modelname, IEngineStudio.SetupPlayerModel(m_nPlayerIndex)->name);
 		modelname[strlen(modelname) - strlen(".mdl")] = 0;
 		strcat(modelname, "_legs.mdl");
 
@@ -1865,11 +1865,13 @@ void CStudioModelRenderer::StudioCalcAttachments()
 			VectorCopy(m_pCurrentEntity->attachment[i], gCutsceneCameraOrg);
 			//gEngfuncs.Con_Printf("%f, %f, %f = angles\n", resultang[0], resultang[1], resultang[2]);
 		}
-		if (!strcmp("models/player.mdl", m_pCurrentEntity->model->name))
+		int iShouldDrawLegs = (!g_iDrawLegs && m_pCurrentEntity == gEngfuncs.GetLocalPlayer()) ? 1 : 0;
+		if (iShouldDrawLegs && !cam_thirdperson)
 		{
 			Vector resultang;
 			Vector forward, up;
-			gEngfuncs.Con_Printf("model = %s\n", m_pCurrentEntity->model->name);
+			//gEngfuncs.Con_Printf("model = %s\n", m_pCurrentEntity->model->name);
+			//gEngfuncs.Con_Printf("entity = %d %d\n", m_pCurrentEntity->index, gEngfuncs.GetLocalPlayer()->index);
 
 			// Often attachment forward is Y axis
 			forward[0] = (*m_plighttransform)[pattachment[i].bone][0][1];

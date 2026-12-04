@@ -269,8 +269,7 @@ void DLLEXPORT HUD_Frame(double time)
 	{
 		gEngfuncs.Cvar_SetValue("cl_lw", 0.0f);
 	}
-	//if (gEngfuncs.pfnGetCvarFloat("r_drawlegs"))
-	if (gHUD.m_Health.m_iHealth == 0)
+	if (gHUD.m_Health.m_iHealth == 0 && gEngfuncs.pfnGetCvarFloat("r_deathcam"))
 		g_iDrawLegs = 1;
 	else
 		g_iDrawLegs = 0;

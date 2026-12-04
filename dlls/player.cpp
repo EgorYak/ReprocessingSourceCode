@@ -845,7 +845,13 @@ void CBasePlayer::Killed(entvars_t* pevAttacker, int iGib)
 	}
 
 	DeathSound();
-	FlashlightTurnOff();
+	
+	// turn off flashlight
+	bool bdeadcam = CVAR_GET_FLOAT("r_deathcam");
+	if (bdeadcam && FlashlightIsOn())
+	{
+		FlashlightTurnOff();
+	}
 
 	pev->angles.x = 0;
 	pev->angles.z = 0;
