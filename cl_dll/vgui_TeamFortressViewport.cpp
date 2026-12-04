@@ -533,7 +533,8 @@ TeamFortressViewport::TeamFortressViewport(int x, int y, int wide, int tall) : P
 	m_pSubtitle = new CSubtitle();
 	m_pSubtitle->setParent(this);
 	m_pSubtitle->setVisible(false);
-	SubtitleInit();
+	// too late init
+	//SubtitleInit();
 
 	// buz
 	m_pScreenMsg = new CScreenMessage();

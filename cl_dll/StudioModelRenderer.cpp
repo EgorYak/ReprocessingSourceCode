@@ -52,7 +52,7 @@ void CStudioModelRenderer::Init()
 	m_pCvarHiModels = IEngineStudio.GetCvar("cl_himodels");
 	m_pCvarDeveloper = IEngineStudio.GetCvar("developer");
 	m_pCvarDrawEntities = IEngineStudio.GetCvar("r_drawentities");
-	m_pCvarDeathCam = gEngfuncs.pfnRegisterVariable("r_deathcam", "1", 0);
+	m_pCvarDeathCam = gEngfuncs.pfnRegisterVariable("r_deathcam", "1", FCVAR_ARCHIVE);
 
 	m_pChromeSprite = IEngineStudio.GetChromeSprite();
 

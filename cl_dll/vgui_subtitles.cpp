@@ -52,11 +52,11 @@ void SubtitleMessageAdd( client_textmessage_t *tempMessage )
 
 void SubtitleInit()
 {
-	time_min = gEngfuncs.pfnRegisterVariable( "subt_mintime", "0", 0 );
-	time_max = gEngfuncs.pfnRegisterVariable( "subt_maxtime", "0", 0 );
-	subtitles_enabled = gEngfuncs.pfnRegisterVariable( "subtitles", "1", 0 );
-	scroll_speed = gEngfuncs.pfnRegisterVariable( "subt_scrollspd", "250", 0 );
-	fade_speed = gEngfuncs.pfnRegisterVariable( "subt_fadespd", "0.2", 0 );
+	time_min = gEngfuncs.pfnRegisterVariable( "subt_mintime", "0", FCVAR_ARCHIVE);
+	time_max = gEngfuncs.pfnRegisterVariable( "subt_maxtime", "0", FCVAR_ARCHIVE);
+	subtitles_enabled = gEngfuncs.pfnRegisterVariable( "subtitles", "1", FCVAR_ARCHIVE );
+	scroll_speed = gEngfuncs.pfnRegisterVariable( "subt_scrollspd", "250", FCVAR_ARCHIVE);
+	fade_speed = gEngfuncs.pfnRegisterVariable( "subt_fadespd", "0.2", FCVAR_ARCHIVE);
 }
 
 
