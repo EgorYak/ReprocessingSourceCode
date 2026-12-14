@@ -400,9 +400,9 @@ void CXenTree::HandleAnimEvent(MonsterEvent_t* pEvent)
 
 void CXenTree::Think()
 {
-	float flInterval = StudioFrameAdvance();
+	StudioFrameAdvance();
 	pev->nextthink = gpGlobals->time + 0.1;
-	DispatchAnimEvents(flInterval);
+	DispatchAnimEvents();
 
 	switch (GetActivity())
 	{
@@ -572,11 +572,11 @@ void CXenSpore::Touch(CBaseEntity* pOther)
 
 void CXenSpore::Think()
 {
-	float flInterval = StudioFrameAdvance();
+	StudioFrameAdvance();
 	pev->nextthink = gpGlobals->time + 0.1;
 
 #if 0
-	DispatchAnimEvents( flInterval );
+	DispatchAnimEvents(  );
 
 	switch( GetActivity() )
 	{

@@ -296,8 +296,22 @@ int GetAnimationEvent(void* pmodel, entvars_t* pev, MonsterEvent_t* pMonsterEven
 		if (pevent[index].event >= EVENT_CLIENT)
 			continue;
 
-		if ((pevent[index].frame >= flStart && pevent[index].frame < flEnd) ||
-			((pseqdesc->flags & STUDIO_LOOPING) != 0 && flEnd >= pseqdesc->numframes - 1 && pevent[index].frame < flEnd - pseqdesc->numframes + 1))
+		bool bOverlapEvent = false;
+
+		if (pevent[index].frame >= flStart && pevent[index].frame < flEnd)
+		{
+			bOverlapEvent = true;
+		}
+		// FIXME: doesn't work with animations being played in reverse
+		else if ((pseqdesc->flags & STUDIO_LOOPING) && flEnd < flStart)
+		{
+			if (pevent[index].frame >= flStart || pevent[index].frame < flEnd)
+			{
+				bOverlapEvent = true;
+			}
+		}
+
+		if (bOverlapEvent)
 		{
 			pMonsterEvent->event = pevent[index].event;
 			pMonsterEvent->options = pevent[index].options;

@@ -511,14 +511,16 @@ public:
 	static TYPEDESCRIPTION m_SaveData[];
 
 	// Basic Monster Animation functions
-	float StudioFrameAdvance(float flInterval = 0.0); // accumulate animation frame time from last time called until now
+	//float StudioFrameAdvance(float flInterval = 0.0); // accumulate animation frame time from last time called until now
+	void StudioFrameAdvance(void); // accumulate animation frame time from last time called until now
 	int GetSequenceFlags();
 	int LookupActivity(int activity);
 	const char* GetSequenceName(int iSequence);
 	int LookupActivityHeaviest(int activity);
 	int LookupSequence(const char* label);
 	void ResetSequenceInfo();
-	void DispatchAnimEvents(float flFutureInterval = 0.1); // Handle events that have happend since last time called up until X seconds into the future
+	//void DispatchAnimEvents(float flFutureInterval = 0.1); // Handle events that have happend since last time called up until X seconds into the future
+	void DispatchAnimEvents(void); // Handle events that have happend since last time called up until X seconds into the future
 	virtual void HandleAnimEvent(MonsterEvent_t* pEvent) {}
 	float SetBoneController(int iController, float flValue);
 	void InitBoneControllers();
@@ -532,12 +534,16 @@ public:
 	bool ExtractBbox(int sequence, float* mins, float* maxs);
 	void SetSequenceBox();
 
+	float GetAnimTimeInterval(void);
+
 	// animation needs
 	float m_flFrameRate;	  // computed FPS for current sequence
 	float m_flGroundSpeed;	  // computed linear movement rate for current sequence
 	float m_flLastEventCheck; // last time the event list was checked
 	bool m_fSequenceFinished; // flag set when StudioAdvanceFrame moves across a frame boundry
 	bool m_fSequenceLoops;	  // true if the sequence loops
+
+	float m_flPrevAnimTime;
 };
 
 

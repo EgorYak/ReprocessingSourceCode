@@ -225,9 +225,11 @@ void CHassault::SetYawSpeed(void)
 //=========================================================
 bool CHassault::FOkToSpeak()
 {
+	/*
 	// if someone else is talking, don't speak
 	if (gpGlobals->time <= CTalkMonster::g_talkWaitTime)
 		return false;
+		*/
 
 	if ((pev->spawnflags & SF_MONSTER_GAG) != 0)
 	{
@@ -337,7 +339,7 @@ void CHassault::HandleAnimEvent(MonsterEvent_t *pEvent)
 	switch (pEvent->event)
 	{
 	case HASSAULT_AE_RELOAD:
-		EMIT_SOUND(ENT(pev), CHAN_WEAPON, "hAssault/gr_reload1.wav", 1, ATTN_NORM);
+		EMIT_SOUND(ENT(pev), CHAN_WEAPON, "hgrunt/gr_reload1.wav", 1, ATTN_NORM);
 		if (FBitSet(pev->weapons, 1))
 		{
 			pev->framerate *= 3;
@@ -1093,6 +1095,9 @@ Schedule_t* CHassault::GetSchedule()
 		// new enemy
 		if (HasConditions(bits_COND_NEW_ENEMY))
 		{
+			int restult = -1;
+			if ((m_hEnemy != NULL) && m_hEnemy->IsPlayer())
+				restult = SENTENCEG_PlayRndSz(ENT(pev), "HS_ALERT", VOL_NORM, HASSAULT_ATTN, 0, 100);
 			if (InSquad())
 			{
 				MySquadLeader()->m_fEnemyEluded = false;

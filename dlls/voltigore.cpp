@@ -1302,8 +1302,8 @@ void COFVoltigore::CallDeathGibThink()
 void COFVoltigore::DeathGibThink()
 {
 	pev->nextthink = gpGlobals->time + 0.1;
-	DispatchAnimEvents( 0.1 );
-	StudioFrameAdvance( 0.0 );
+	DispatchAnimEvents(  );
+	StudioFrameAdvance(  );
 
 	if( m_fSequenceFinished )
 	{

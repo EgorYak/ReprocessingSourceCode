@@ -712,7 +712,8 @@ void CBaseMonster::MonsterThink()
 
 	RunAI();
 
-	float flInterval = StudioFrameAdvance(); // animate
+	float flInterval = GetAnimTimeInterval();
+	StudioFrameAdvance();					 // animate
 											 // start or end a fidget
 											 // This needs a better home -- switching animations over time should be encapsulated on a per-activity basis
 											 // perhaps MaintainActivity() or a ShiftAnimationOverTime() or something.
@@ -739,7 +740,7 @@ void CBaseMonster::MonsterThink()
 		}
 	}
 
-	DispatchAnimEvents(flInterval);
+	DispatchAnimEvents();
 
 	if (!MovementIsComplete())
 	{

@@ -6,6 +6,17 @@
 //=============================================================================
 
 #pragma once
+// Vasia: This is a nice way to store extra entity render info 
+// that we can't do in cl_entity_t
+struct extra_entity_info_t
+{
+	int		m_iEntityIndex;
+
+	// event processing info
+	float	m_flPrevEventCycle;
+	int		m_nEventSequence;
+};
+
 //RENDERERS START
 /*
 #include "PlatformHeaders.h"
@@ -252,6 +263,16 @@ public:
 	// Concatenated bone and light transforms
 	float (*m_pbonetransform)[MAXSTUDIOBONES][3][4];
 	float (*m_plighttransform)[MAXSTUDIOBONES][3][4];
+
+	// event processing info
+	float			m_flPrevEventCycle[900];
+	int				m_nEventSequence[900];
+	void StudioClientEvents(void);
+
+	// TODO:
+	//extra_entity_info_t *m_pEntityInfo;
+
+	//extra_entity_info_t *m_pCurrentEntInfo;
 
 	float m_basetransform[MAXSTUDIOBONES][3][4];
 

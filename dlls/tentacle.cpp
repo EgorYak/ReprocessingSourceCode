@@ -481,8 +481,8 @@ void CTentacle::Cycle()
 		return;
 	}
 
-	DispatchAnimEvents();
 	StudioFrameAdvance();
+	DispatchAnimEvents();
 
 	ChangeYaw(pev->yaw_speed);
 
@@ -760,8 +760,8 @@ void CTentacle::DieThink()
 {
 	pev->nextthink = gpGlobals->time + 0.1;
 
-	DispatchAnimEvents();
 	StudioFrameAdvance();
+	DispatchAnimEvents();
 
 	ChangeYaw(24);
 

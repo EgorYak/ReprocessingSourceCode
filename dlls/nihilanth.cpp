@@ -429,8 +429,8 @@ void CNihilanth::Killed(entvars_t* pevAttacker, int iGib)
 void CNihilanth::DyingThink()
 {
 	pev->nextthink = gpGlobals->time + 0.1;
-	DispatchAnimEvents();
 	StudioFrameAdvance();
+	DispatchAnimEvents();
 
 	if (pev->deadflag == DEAD_NO)
 	{
@@ -844,8 +844,8 @@ void CNihilanth::NextActivity()
 void CNihilanth::HuntThink()
 {
 	pev->nextthink = gpGlobals->time + 0.1;
-	DispatchAnimEvents();
 	StudioFrameAdvance();
+	DispatchAnimEvents();
 
 	ShootBalls();
 

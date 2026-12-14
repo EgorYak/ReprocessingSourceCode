@@ -597,8 +597,8 @@ void CArcher::UpdateMotion( void )
 	{
 		SetActivity ( m_IdealActivity );
 	}
-	float flInterval = StudioFrameAdvance();
-	DispatchAnimEvents ( flInterval );
+	StudioFrameAdvance();
+	DispatchAnimEvents();
 
 #if DEBUG_BEAMS
 	if ( !m_pb )

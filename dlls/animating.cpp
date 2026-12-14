@@ -26,49 +26,66 @@
 #include "animation.h"
 #include "saverestore.h"
 
+#define MAX_ANIMTIME_INTERVAL 0.2
+
+#define clamp( val, min, max ) ( ((val) > (max)) ? (max) : ( ((val) < (min)) ? (min) : (val) ) )
+
 TYPEDESCRIPTION CBaseAnimating::m_SaveData[] =
 	{
 		DEFINE_FIELD(CBaseMonster, m_flFrameRate, FIELD_FLOAT),
 		DEFINE_FIELD(CBaseMonster, m_flGroundSpeed, FIELD_FLOAT),
-		DEFINE_FIELD(CBaseMonster, m_flLastEventCheck, FIELD_TIME),
+		DEFINE_FIELD(CBaseMonster, m_flLastEventCheck, FIELD_FLOAT),
 		DEFINE_FIELD(CBaseMonster, m_fSequenceFinished, FIELD_BOOLEAN),
 		DEFINE_FIELD(CBaseMonster, m_fSequenceLoops, FIELD_BOOLEAN),
+		DEFINE_FIELD(CBaseAnimating, m_flPrevAnimTime, FIELD_TIME),
 };
 
 IMPLEMENT_SAVERESTORE(CBaseAnimating, CBaseDelay);
 
 
-//=========================================================
-// StudioFrameAdvance - advance the animation frame up to the current time
-// if an flInterval is passed in, only advance animation that number of seconds
-//=========================================================
-float CBaseAnimating::StudioFrameAdvance(float flInterval)
+float CBaseAnimating::GetAnimTimeInterval(void)
 {
-	if (flInterval == 0.0)
-	{
-		flInterval = (gpGlobals->time - pev->animtime);
-		if (flInterval <= 0.001)
-		{
-			pev->animtime = gpGlobals->time;
-			return 0.0;
-		}
-	}
-	if (0 == pev->animtime)
-		flInterval = 0.0;
+	float flInterval = clamp(pev->animtime - m_flPrevAnimTime, 0, MAX_ANIMTIME_INTERVAL);
+	return flInterval;
+}
 
-	pev->frame += flInterval * m_flFrameRate * pev->framerate;
+//=========================================================
+// StudioFrameAdvance - advance the animation frame up some interval (default 0.1) into the future
+//=========================================================
+//float CBaseAnimating::StudioFrameAdvance(float flInterval)
+void CBaseAnimating::StudioFrameAdvance(void)
+{
+	//if (flInterval == 0.0)
+	if (!m_flPrevAnimTime)
+	{
+		m_flPrevAnimTime = gpGlobals->time;
+	}
+
+	// Time since last animation
+	float flInterval = gpGlobals->time - pev->animtime;
+	flInterval = clamp(flInterval, 0, MAX_ANIMTIME_INTERVAL);
+
+	if (flInterval <= 0.001)
+	{
+		//ALERT(at_aiconsole, "%s : %s : %5.3f (skip)\n", STRING(pev->classname), GetSequenceName( m_nSequence ), pev->frame );
+		return;
+	}
+
+	// Latch prev
+	m_flPrevAnimTime = pev->animtime;
+	// Set current
 	pev->animtime = gpGlobals->time;
+	// Drive frame
+	pev->frame += flInterval * m_flFrameRate * pev->framerate;
 
 	if (pev->frame < 0.0 || pev->frame >= 256.0)
 	{
 		if (m_fSequenceLoops)
 			pev->frame -= (int)(pev->frame / 256.0) * 256.0;
 		else
-			pev->frame = (pev->frame < 0.0) ? 0 : 255;
+			pev->frame = (pev->frame < 0.0) ? 0 : 256;
 		m_fSequenceFinished = true; // just in case it wasn't caught in GetEvents
 	}
-
-	return flInterval;
 }
 
 //=========================================================
@@ -130,10 +147,11 @@ void CBaseAnimating::ResetSequenceInfo()
 
 	GetSequenceInfo(pmodel, pev, &m_flFrameRate, &m_flGroundSpeed);
 	m_fSequenceLoops = ((GetSequenceFlags() & STUDIO_LOOPING) != 0);
-	pev->animtime = gpGlobals->time;
+	//pev->animtime = gpGlobals->time;
 	pev->framerate = 1.0;
 	m_fSequenceFinished = false;
-	m_flLastEventCheck = gpGlobals->time;
+	//m_flLastEventCheck = gpGlobals->time;
+	m_flLastEventCheck = 0;
 }
 
 
@@ -150,7 +168,7 @@ int CBaseAnimating::GetSequenceFlags()
 //=========================================================
 // DispatchAnimEvents
 //=========================================================
-void CBaseAnimating::DispatchAnimEvents(float flInterval)
+void CBaseAnimating::DispatchAnimEvents(void)
 {
 	MonsterEvent_t event;
 
@@ -162,18 +180,28 @@ void CBaseAnimating::DispatchAnimEvents(float flInterval)
 		return;
 	}
 
-	// FIXME: I have to do this or some events get missed, and this is probably causing the problem below
-	flInterval = 0.1;
+	// don't fire events if the framerate is 0, and skip this altogether if there are no events
+	if (pev->framerate == 0.0 /*|| pstudiohdr->pSeqdesc( m_nSequence )->numevents == 0*/)
+	{
+		return;
+	}
 
-	// FIX: this still sometimes hits events twice
-	float flStart = pev->frame + (m_flLastEventCheck - pev->animtime) * m_flFrameRate * pev->framerate;
-	float flEnd = pev->frame + flInterval * m_flFrameRate * pev->framerate;
-	m_flLastEventCheck = pev->animtime + flInterval;
+	// look from when it last checked to some short time in the future	
+	float flStart = m_flLastEventCheck;
+	float flEnd = pev->frame;
 
-	m_fSequenceFinished = false;
-	if (flEnd >= 256 || flEnd <= 0.0)
-		m_fSequenceFinished = true;
+	if (!m_fSequenceLoops && m_fSequenceFinished)
+	{
+		// This magic number here is necessary to fix
+		// events on last frame getting skipped. 
+		// To do so we go slightly further in the animation range so monster catches it before current think is over
+		// Valve sets flEnd to 1.01 here
+		// so we do the same but in Goldsrc's frame cycle range
+		flEnd = 258.5f;
+	}
+	m_flLastEventCheck = flEnd;
 
+	// FIXME: does not handle negative framerates!
 	int index = 0;
 
 	while ((index = GetAnimationEvent(pmodel, pev, &event, flStart, flEnd, index)) != 0)

@@ -192,7 +192,9 @@ void CRoach::MonsterThink()
 	else
 		pev->nextthink = gpGlobals->time + 0.1; // keep monster thinking
 
-	float flInterval = StudioFrameAdvance(); // animate
+	float flInterval = GetAnimTimeInterval();
+
+	StudioFrameAdvance(); // animate
 
 	if (!m_fLightHacked)
 	{

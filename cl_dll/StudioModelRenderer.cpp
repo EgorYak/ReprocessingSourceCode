@@ -1267,6 +1267,110 @@ void CStudioModelRenderer::StudioMergeBones(model_t* m_pSubModel)
 
 
 /*
+===============
+StudioClientEvents
+
+Fires any events embedded in animation
+Ported to the client logic to have more control over engine APIs
+
+NOTE: This function was rewritten to introduce a Source 1 fix for incorrect event playback
+
+TODO: Need to find a better method of storing extra data for each entity
+current method has a potential chance of some entities overriding each other or not being added at all
+===============
+*/
+#include "Exports.h"
+void CStudioModelRenderer::StudioClientEvents(void)
+{
+	mstudioseqdesc_t *pseqdesc;
+	mstudioevent_t	*pevent;
+	float flCycle;
+	int i;
+	float frame;
+
+	// don't fire events when paused
+	if (m_clTime == m_clOldTime)
+		return;
+
+	// add in muzzleflash effect
+	if (m_pCurrentEntity->curstate.effects & EF_MUZZLEFLASH)
+	{
+		dlight_t *el = gEngfuncs.pEfxAPI->CL_AllocElight(0);
+
+		VectorCopy(m_pCurrentEntity->attachment[0], el->origin);
+		el->radius = 16;
+		el->decay = 320;
+		el->die = m_clTime + 0.05f;
+		el->color.r = 255;
+		el->color.g = 192;
+		el->color.b = 64;
+
+		m_pCurrentEntity->curstate.effects &= ~EF_MUZZLEFLASH;
+	}
+
+	pseqdesc = (mstudioseqdesc_t *)((byte *)m_pStudioHeader + m_pStudioHeader->seqindex) + m_pCurrentEntity->curstate.sequence;
+	//pseqdesc = m_pStudioHeader->pSeqdesc( m_pCurrentEntity->curstate.sequence );
+
+	// no events for this animation
+	if (!pseqdesc->numevents)
+		return;
+
+	flCycle = StudioEstimateFrame(pseqdesc);
+	pevent = (mstudioevent_t *)((byte *)m_pStudioHeader + pseqdesc->eventindex);
+
+	if (m_nEventSequence[m_pCurrentEntity->curstate.number] != m_pCurrentEntity->curstate.sequence)
+	{
+		m_nEventSequence[m_pCurrentEntity->curstate.number] = m_pCurrentEntity->curstate.sequence;
+
+		//if( !( pseqdesc->flags & STUDIO_LOOPING ) )
+		flCycle = 0.0;
+		m_flPrevEventCycle[m_pCurrentEntity->curstate.number] = -0.01;
+	}
+
+	// stalled?
+	if (flCycle == m_flPrevEventCycle[m_pCurrentEntity->curstate.number])
+		return;
+
+	// check for looping
+	qboolean bLooped = false;
+	if (flCycle <= m_flPrevEventCycle[m_pCurrentEntity->curstate.number])
+	{
+		if (m_flPrevEventCycle[m_pCurrentEntity->curstate.number] - flCycle > 0.5)
+		{
+			bLooped = true;
+		}
+		else
+		{
+			// things have backed up, which is bad since it'll probably result in a hitch in the animation playback
+			// but, don't play events again for the same time slice
+			return;
+		}
+	}
+
+	for (i = 0; i < pseqdesc->numevents; i++)
+	{
+		// ignore all non-client-side events
+		if (pevent[i].event < 5000)
+			continue;
+
+		// looped
+		if (bLooped)
+		{
+			if ((float)pevent[i].frame > m_flPrevEventCycle[m_pCurrentEntity->curstate.number] || (float)pevent[i].frame <= flCycle)
+				HUD_StudioEvent(&pevent[i], m_pCurrentEntity);
+		}
+		else
+		{
+			if ((float)pevent[i].frame > m_flPrevEventCycle[m_pCurrentEntity->curstate.number] && (float)pevent[i].frame <= flCycle)
+				HUD_StudioEvent(&pevent[i], m_pCurrentEntity);
+		}
+
+	}
+
+	m_flPrevEventCycle[m_pCurrentEntity->curstate.number] = flCycle;
+}
+
+/*
 ====================
 StudioDrawModel
 
@@ -1395,7 +1499,8 @@ bool CStudioModelRenderer::StudioDrawModel(int flags)
 	if ((flags & STUDIO_EVENTS) != 0)
 	{
 		StudioCalcAttachments();
-		IEngineStudio.StudioClientEvents();
+		//IEngineStudio.StudioClientEvents();
+		StudioClientEvents();
 		// copy attachments into global entity array
 		if (m_pCurrentEntity->index > 0)
 		{
@@ -1719,7 +1824,8 @@ bool CStudioModelRenderer::StudioDrawPlayer(int flags, entity_state_t* pplayer)
 	if ((flags & STUDIO_EVENTS) != 0)
 	{
 		StudioCalcAttachments();
-		IEngineStudio.StudioClientEvents();
+		//IEngineStudio.StudioClientEvents();
+		StudioClientEvents();
 		// copy attachments into global entity array
 		if (m_pCurrentEntity->index > 0)
 		{

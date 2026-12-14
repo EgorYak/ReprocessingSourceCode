@@ -207,7 +207,7 @@ bool CCycler::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, float 
 	else
 	{
 		pev->framerate = 1.0;
-		StudioFrameAdvance(0.1);
+		StudioFrameAdvance();
 		pev->framerate = 0;
 		ALERT(at_console, "sequence: %d, frame %.0f\n", pev->sequence, pev->frame);
 	}
