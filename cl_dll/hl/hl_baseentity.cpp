@@ -118,7 +118,7 @@ bool CBaseMonster::ShouldCollide(CBaseEntity *pOther) { return true; }
 bool CBasePlayer::ShouldCollide(CBaseEntity *pOther) { return true; }
 CSound* CBaseMonster::PBestSound() { return NULL; }
 CSound* CBaseMonster::PBestScent() { return NULL; }
-float CBaseAnimating::StudioFrameAdvance(float flInterval) { return 0.0; }
+void CBaseAnimating::StudioFrameAdvance() { }
 void CBaseMonster::MonsterThink() {}
 void CBaseMonster::MonsterUse(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) {}
 int CBaseMonster::IgnoreConditions() { return 0; }
@@ -178,7 +178,7 @@ void CBaseMonster::SetEyePosition() {}
 int CBaseAnimating::LookupSequence(const char* label) { return 0; }
 void CBaseAnimating::ResetSequenceInfo() {}
 int CBaseAnimating::GetSequenceFlags() { return 0; }
-void CBaseAnimating::DispatchAnimEvents(float flInterval) {}
+void CBaseAnimating::DispatchAnimEvents() {}
 void CBaseMonster::HandleAnimEvent(MonsterEvent_t* pEvent) {}
 float CBaseAnimating::SetBoneController(int iController, float flValue) { return 0.0; }
 void CBaseAnimating::InitBoneControllers() {}
