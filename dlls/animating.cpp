@@ -45,7 +45,17 @@ IMPLEMENT_SAVERESTORE(CBaseAnimating, CBaseDelay);
 
 float CBaseAnimating::GetAnimTimeInterval(void)
 {
-	float flInterval = clamp(pev->animtime - m_flPrevAnimTime, 0, MAX_ANIMTIME_INTERVAL);
+	float flInterval;
+	if (pev->animtime < gpGlobals->time)
+	{
+		// estimate what it'll be this frame
+		flInterval = clamp(gpGlobals->time - pev->animtime, 0, MAX_ANIMTIME_INTERVAL);
+	}
+	else
+	{
+		// report actual
+		flInterval = clamp(pev->animtime - m_flPrevAnimTime, 0, MAX_ANIMTIME_INTERVAL);
+	}
 	return flInterval;
 }
 
@@ -58,7 +68,7 @@ void CBaseAnimating::StudioFrameAdvance(void)
 	//if (flInterval == 0.0)
 	if (!m_flPrevAnimTime)
 	{
-		m_flPrevAnimTime = gpGlobals->time;
+		m_flPrevAnimTime = pev->animtime;
 	}
 
 	// Time since last animation
