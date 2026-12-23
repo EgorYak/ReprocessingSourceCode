@@ -2798,6 +2798,15 @@ extern "C" void DLLEXPORT SV_SaveGameComment(char *pszBuffer, int iSizeBuffer)
 #ifdef _WIN32
 // very evil magic
 #include "windows.h"
+#else
+#include <SDL2/SDL_audio.h>
+#include <SDL2/SDL_events.h>
+#include <SDL2/SDL_messagebox.h>
+#include <SDL2/SDL_mouse.h>
+#include <SDL2/SDL_video.h>
+#include <dlfcn.h>
+
+#define SDL2_FULL_LIBNAME "libSDL2-2.0.so.0"
 #endif
 
 void UTILL_KingpinCheaterDialogue(void)
@@ -2828,9 +2837,87 @@ void UTILL_KingpinCheaterDialogue(void)
 		break;
 	}
 #else
-	if (0 == gpGlobals->deathmatch)
+	void* sdl2Lib = dlopen(SDL2_FULL_LIBNAME, RTLD_NOW|RTLD_LOCAL);
+	if (sdl2Lib)
 	{
-		SERVER_COMMAND("reload\n");
+		decltype(SDL_ShowMessageBox)* ShowMessageBox = dlsym(sdl2Lib, "SDL_ShowMessageBox");
+		decltype(SDL_SetRelativeMouseMode)* SetRelativeMouseMode = dlsym(sdl2Lib, "SDL_SetRelativeMouseMode");
+		decltype(SDL_GetGrabbedWindow)* GetGrabbedWindow = dlsym(sdl2Lib, "SDL_GetGrabbedWindow");
+		decltype(SDL_SetWindowGrab)* SetWindowGrab = dlsym(sdl2Lib, "SDL_SetWindowGrab");
+		decltype(SDL_ShowCursor)* ShowCursor = dlsym(sdl2Lib, "SDL_ShowCursor");
+		decltype(SDL_GetAudioDeviceStatus)* GetAudioDeviceStatus = dlsym(sdl2Lib, "SDL_GetAudioDeviceStatus");
+		decltype(SDL_PauseAudioDevice)* PauseAudioDevice = dlsym(sdl2Lib, "SDL_PauseAudioDevice");
+
+		if (ShowMessageBox && SetRelativeMouseMode && GetGrabbedWindow && SetWindowGrab && ShowCursor && GetAudioDeviceStatus && PauseAudioDevice)
+		{
+			const SDL_MessageBoxButtonData buttons[] = {
+				{ 0, 0, "Cancel" },
+				{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Yes" },
+			};
+
+			auto window = GetGrabbedWindow();
+			SetRelativeMouseMode(SDL_FALSE);
+			SetWindowGrab(window, SDL_FALSE);
+			ShowCursor(SDL_ENABLE);
+
+			bool paused[17] = {};
+			for (SDL_AudioDeviceID id = 1; id <= 16; ++id)
+			{
+				if (GetAudioDeviceStatus(id) == SDL_AUDIO_PLAYING)
+				{
+					PauseAudioDevice(id, 1);
+					paused[id] = true;
+				}
+			}
+
+			SDL_MessageBoxData data = {
+				.flags = SDL_MESSAGEBOX_INFORMATION,
+				.window = NULL,
+				.title = "Warning",
+				.message = "Winners don't use cheats\n Are you sure you want to proceed?",
+				.numbuttons = SDL_arraysize(buttons),
+				.buttons = buttons,
+				.colorScheme = NULL,
+			};
+
+			int button_id = -1;
+			int result = ShowMessageBox(&data, &button_id);
+
+			for (SDL_AudioDeviceID id = 1; id <= 16; ++id)
+			{
+				if (paused[id])
+					PauseAudioDevice(id, 0);
+			}
+
+			SetRelativeMouseMode(SDL_TRUE);
+			SetWindowGrab(window, SDL_TRUE);
+			ShowCursor(SDL_DISABLE);
+
+			if (result < 0)
+			{
+				// error
+			}
+			else if (button_id == -1)
+			{
+				g_engfuncs.pfnEndSection("Right choice");
+			}
+			else if (button_id == 1)
+			{
+				// proceed
+			}
+			else
+			{
+				if (0 == gpGlobals->deathmatch)
+				{
+					SERVER_COMMAND("reload\n");
+				}
+			}
+		}
+		dlclose(sdl2Lib);
+	}
+	else
+	{
+		// error
 	}
 #endif
 }
