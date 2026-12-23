@@ -692,6 +692,8 @@ void CPitdrone :: Spawn()
 
 	m_cAmmoLoaded = m_iInitialAmmo;
 
+	m_bCanFallOffLedges = true;
+
 	m_flNextEatTime = gpGlobals->time;
 
 	MonsterInit();
