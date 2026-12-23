@@ -60,8 +60,8 @@ class CMP3
 public:
 	int		Initialize() { return 1; }
 	int		Shutdown() { return 1; }
-	int		PlayMP3(const char *pszSong) { return 1; }
-	int		StopMP3() { return 1; }
+	int		PlayMP3(const char *pszSong);
+	int		StopMP3();
 	void	PauseMP3(bool pause) {}
 	bool 	Update(void) { return true; }
 	float	fMp3time;
