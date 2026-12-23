@@ -856,6 +856,8 @@ void CBasePlayer::Killed(entvars_t* pevAttacker, int iGib)
 	pev->angles.x = 0;
 	pev->angles.z = 0;
 
+	m_SndRoomtype = 14 + RANDOM_LONG(0,2);
+
 	SetThink(&CBasePlayer::PlayerDeathThink);
 	pev->nextthink = gpGlobals->time + 0.1;
 }

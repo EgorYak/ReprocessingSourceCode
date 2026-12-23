@@ -2585,6 +2585,8 @@ void CHGruntRepel::Spawn()
 
 void CHGruntRepel::Precache()
 {
+	if (pev->model && STRING(pev->model)[0] != '\0')
+		PRECACHE_MODEL(STRING(pev->model));
 	UTIL_PrecacheOther("monster_human_grunt");
 	m_iSpriteTexture = PRECACHE_MODEL("sprites/rope.spr");
 }
@@ -2598,8 +2600,13 @@ void CHGruntRepel::RepelUse(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_T
 		return NULL;
 	*/
 
-	CBaseEntity* pEntity = Create("monster_human_grunt", pev->origin, pev->angles);
+	CBaseEntity* pEntity = CreateNoSpawn("monster_human_grunt", pev->origin, pev->angles);
 	CBaseMonster* pGrunt = pEntity->MyMonsterPointer();
+	if (pev->model && STRING(pev->model)[0] != '\0')
+	{
+		pGrunt->pev->model = pev->model;
+	}
+	DispatchSpawn(pGrunt->edict());
 	pGrunt->pev->movetype = MOVETYPE_FLY;
 	pGrunt->pev->velocity = Vector(0, 0, RANDOM_FLOAT(-196, -128));
 	pGrunt->SetActivity(ACT_GLIDE);

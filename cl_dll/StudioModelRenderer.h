@@ -265,8 +265,8 @@ public:
 	float (*m_plighttransform)[MAXSTUDIOBONES][3][4];
 
 	// event processing info
-	float			m_flPrevEventCycle[900];
-	int				m_nEventSequence[900];
+	float			m_flPrevEventCycle[8192];
+	int				m_nEventSequence[8192];
 	void StudioClientEvents(void);
 
 	// TODO:

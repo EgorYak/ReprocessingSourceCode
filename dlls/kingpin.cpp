@@ -306,8 +306,6 @@ void CPinguin::SetYawSpeed(void)
 
 void CPinguin::Killed(entvars_t* pevAttacker, int iGib)
 {
-	if (m_iLevel < 4)
-		UTILL_KingpinCheaterDialogue();
 	iGib = GIB_NEVER;
 	pev->health = 0;
 	pev->solid = SOLID_NOT;
@@ -1100,6 +1098,8 @@ void CPinguin::RunTask(Task_t* pTask)
 					UTIL_TraceLine(pev->origin, pev->origin - Vector(0, 0, 100), ignore_monsters, edict(), &tr);
 					UTIL_DecalTrace(&tr, DECAL_SPR_SPLT1 + RANDOM_LONG(0, 2));
 					GibMonster();
+					if (m_iLevel < 4)
+						UTILL_KingpinCheaterDialogue();
 				}
 			}
 			break;

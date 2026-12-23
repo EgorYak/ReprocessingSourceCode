@@ -382,7 +382,7 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 	case BABYVOLTIGORE_AE_LEFT_PUNCH:
 		{
-			CBaseEntity *pHurt = CheckTraceHullAttack( BABYVOLTIGORE_MELEE_DIST, gSkillData.voltigoreDmgPunch / 2, DMG_CLUB );
+			CBaseEntity *pHurt = CheckTraceHullAttack( BABYVOLTIGORE_MELEE_DIST, gSkillData.voltigoreDmgPunch / 5, DMG_CLUB );
 			
 			if ( pHurt )
 			{
@@ -412,7 +412,7 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 	case BABYVOLTIGORE_AE_RIGHT_PUNCH:
 		{
-			CBaseEntity *pHurt = CheckTraceHullAttack( BABYVOLTIGORE_MELEE_DIST, gSkillData.voltigoreDmgPunch/2, DMG_CLUB );
+			CBaseEntity *pHurt = CheckTraceHullAttack( BABYVOLTIGORE_MELEE_DIST, gSkillData.voltigoreDmgPunch/5, DMG_CLUB );
 
 			if ( pHurt )
 			{
@@ -469,7 +469,7 @@ void COFBabyVoltigore :: Spawn()
 	pev->movetype		= MOVETYPE_STEP;
 	m_bloodColor		= BLOOD_COLOR_GREEN;
 	pev->effects		= 0;
-	pev->health			= gSkillData.voltigoreHealth/2;
+	pev->health			= gSkillData.voltigoreHealth/5;
 	m_flFieldOfView		= 0.2;// indicates the width of this monster's forward view cone ( as a dotproduct result )
 	m_MonsterState		= MONSTERSTATE_NONE;
 	m_afCapability		= 0;

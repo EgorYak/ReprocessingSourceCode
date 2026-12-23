@@ -1095,9 +1095,8 @@ Schedule_t* CHassault::GetSchedule()
 		// new enemy
 		if (HasConditions(bits_COND_NEW_ENEMY))
 		{
-			int restult = -1;
 			if ((m_hEnemy != NULL) && m_hEnemy->IsPlayer())
-				restult = SENTENCEG_PlayRndSz(ENT(pev), "HS_ALERT", VOL_NORM, HASSAULT_ATTN, 0, 100);
+				SENTENCEG_PlayRndSz(ENT(pev), "HS_ALERT", VOL_NORM, HASSAULT_ATTN, 0, 100);
 			if (InSquad())
 			{
 				MySquadLeader()->m_fEnemyEluded = false;
@@ -1143,6 +1142,8 @@ Schedule_t* CHassault::GetSchedule()
 		else if (HasConditions(bits_COND_CAN_RANGE_ATTACK2))
 		{
 			// shoot a grenade if you can
+			if ((m_hEnemy != NULL) && m_hEnemy->IsPlayer())
+				SENTENCEG_PlayRndSz(ENT(pev), "HS_ALERT", VOL_NORM, HASSAULT_ATTN, 0, 100);
 			return GetScheduleOfType(SCHED_RANGE_ATTACK2);
 		}
 		// can't see enemy
@@ -1165,6 +1166,8 @@ Schedule_t* CHassault::GetSchedule()
 				//!!!KELLY - Assault is going to stay put for a couple seconds to see if
 				// the enemy wanders back out into the open, or approaches the
 				// Assault's covered position. Good place for a taunt, I guess?
+				if ((m_hEnemy != NULL) && m_hEnemy->IsPlayer())
+					SENTENCEG_PlayRndSz(ENT(pev), "HS_ALERT", VOL_NORM, HASSAULT_ATTN, 0, 100);
 				return GetScheduleOfType(SCHED_CHASE_ENEMY);
 			}
 		}
@@ -1173,6 +1176,8 @@ Schedule_t* CHassault::GetSchedule()
 		{
 			if (RANDOM_LONG(0, 1) && FBitSet(pev->weapons, 1))
 			{
+				if ((m_hEnemy != NULL) && m_hEnemy->IsPlayer())
+					SENTENCEG_PlayRndSz(ENT(pev), "HS_ALERT", VOL_NORM, HASSAULT_ATTN, 0, 100);
 				return GetScheduleOfType(SCHED_Assault_SUPPRESS);
 			}
 			return GetScheduleOfType(SCHED_Assault_ESTABLISH_LINE_OF_FIRE);
