@@ -4,6 +4,8 @@
 #ifndef MP3_H
 #define MP3_H
 
+#ifdef _WIN32
+
 #include "fmod.h"
 #include "fmod_errors.h"
 
@@ -52,6 +54,21 @@ public:
 	char	m_szSong[256];
 	int		m_iChannel;
 };
+#else
+class CMP3
+{
+public:
+	int		Initialize() { return 1; }
+	int		Shutdown() { return 1; }
+	int		PlayMP3(const char *pszSong);
+	int		StopMP3();
+	void	PauseMP3(bool pause) {}
+	bool 	Update(void) { return true; }
+	float	fMp3time;
+	bool	m_bPaused;
+};
+
+#endif
 
 extern CMP3 gMP3;
 #endif

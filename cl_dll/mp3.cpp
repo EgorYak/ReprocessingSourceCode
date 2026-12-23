@@ -1,5 +1,7 @@
 //mp3 support added by Killar
 
+#ifdef _WIN32
+
 #include "hud.h"
 #include "cl_util.h"
 #include "mp3.h"
@@ -152,3 +154,43 @@ int CMP3::PlayMP3(const char *pszSong)
 
 	}
 }
+
+#else
+
+#include "cl_dll.h"
+#include "mp3.h"
+
+int CMP3::PlayMP3(const char *pszSong)
+{
+	auto isSuspiciousPath = [](const char* path)
+	{
+		for (const char* p = path; *p; ++p)
+		{
+			if (*p == '"' || *p == ';' || *p == '\n' || *p == '\r')
+				return true;
+		}
+		return false;
+	};
+
+	if (isSuspiciousPath(pszSong))
+	{
+		return 0;
+	}
+
+	char cmd[256];
+
+	const int written = snprintf(cmd, sizeof(cmd), "mp3 play \"media/%s\"\n", pszSong);
+	if (written < 0 || written >= (int)sizeof(cmd))
+		return;
+
+	gEngfuncs.pfnClientCmd(cmd);
+	return 1;
+}
+
+int CMP3::StopMP3()
+{
+	gEngfuncs.pfnClientCmd("mp3 stop\n");
+	return 1;
+}
+
+#endif

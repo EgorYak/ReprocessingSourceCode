@@ -36,7 +36,7 @@ void EV_GetDefaultShellInfo(float *Angles, int IsLocal, float *ShellVelocity, fl
 	// HACK:: Only add velocity for the local player
 	vecVel = IsLocal ? v_sim_vel : vec3_origin;
 
-	vecViewAngles = IsLocal ? v_angles : Angles;
+	vecViewAngles = IsLocal ? v_angles : Vector(Angles);
 
 	AngleVectors(vecViewAngles, vecForward, vecRight, vecUp);
 

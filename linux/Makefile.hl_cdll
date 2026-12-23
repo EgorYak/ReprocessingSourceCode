@@ -55,8 +55,10 @@ HL1_OBJS = \
 	$(HL1_OBJ_DIR)/in_camera.o \
 	$(HL1_OBJ_DIR)/input.o \
 	$(HL1_OBJ_DIR)/interpolation.o \
+	$(HL1_OBJ_DIR)/Kingpin.o \
 	$(HL1_OBJ_DIR)/menu.o \
 	$(HL1_OBJ_DIR)/message.o \
+	$(HL1_OBJ_DIR)/mp3.o \
 	$(HL1_OBJ_DIR)/saytext.o \
 	$(HL1_OBJ_DIR)/status_icons.o \
 	$(HL1_OBJ_DIR)/statusbar.o \
@@ -65,6 +67,7 @@ HL1_OBJS = \
 	$(HL1_OBJ_DIR)/text_message.o \
 	$(HL1_OBJ_DIR)/train.o \
 	$(HL1_OBJ_DIR)/tri.o \
+	$(HL1_OBJ_DIR)/unicode.o \
 	$(HL1_OBJ_DIR)/util.o \
 	$(HL1_OBJ_DIR)/view.o \
 	$(HL1_OBJ_DIR)/vgui_int.o \
@@ -73,10 +76,13 @@ HL1_OBJS = \
 	$(HL1_OBJ_DIR)/vgui_MOTDWindow.o \
 	$(HL1_OBJ_DIR)/vgui_SchemeManager.o \
 	$(HL1_OBJ_DIR)/vgui_ScorePanel.o \
+	$(HL1_OBJ_DIR)/vgui_screenmsg.o \
 	$(HL1_OBJ_DIR)/vgui_TeamFortressViewport.o \
 	$(HL1_OBJ_DIR)/vgui_SpectatorPanel.o \
+	$(HL1_OBJ_DIR)/vgui_subtitles.o \
 	$(HL1_OBJ_DIR)/vgui_teammenu.o \
 	$(HL1_OBJ_DIR)/voice_status.o \
+	$(HL1_OBJ_DIR)/zoom.o \
 
 HL1_PARTICLEMAN_OBJS = \
 	$(HL1_PARTICLEMAN_OBJ_DIR)/CBaseParticle.o \
@@ -85,15 +91,19 @@ HL1_PARTICLEMAN_OBJS = \
 	$(HL1_PARTICLEMAN_OBJ_DIR)/IParticleMan_Active.o \
 	
 DLL_OBJS = \
+	$(HL1_SERVER_OBJ_DIR)/CPipewrench.o \
 	$(HL1_SERVER_OBJ_DIR)/crossbow.o \
 	$(HL1_SERVER_OBJ_DIR)/crowbar.o \
+	$(HL1_SERVER_OBJ_DIR)/CSniperRifle.o \
 	$(HL1_SERVER_OBJ_DIR)/egon.o \
 	$(HL1_SERVER_OBJ_DIR)/gauss.o \
 	$(HL1_SERVER_OBJ_DIR)/glock.o \
 	$(HL1_SERVER_OBJ_DIR)/handgrenade.o \
 	$(HL1_SERVER_OBJ_DIR)/hornetgun.o \
+	$(HL1_SERVER_OBJ_DIR)/m16.o \
 	$(HL1_SERVER_OBJ_DIR)/mp5.o \
 	$(HL1_SERVER_OBJ_DIR)/python.o \
+	$(HL1_SERVER_OBJ_DIR)/revolver.o \
 	$(HL1_SERVER_OBJ_DIR)/rpg.o \
 	$(HL1_SERVER_OBJ_DIR)/satchel.o \
 	$(HL1_SERVER_OBJ_DIR)/shotgun.o \

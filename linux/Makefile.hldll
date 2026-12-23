@@ -28,7 +28,9 @@ HLDLL_OBJS = \
 	$(HLDLL_OBJ_DIR)/airtank.o \
 	$(HLDLL_OBJ_DIR)/animating.o \
 	$(HLDLL_OBJ_DIR)/animation.o \
+	$(HLDLL_OBJ_DIR)/archer.o \
 	$(HLDLL_OBJ_DIR)/apache.o \
+	$(HLDLL_OBJ_DIR)/baby_voltigore.o \
 	$(HLDLL_OBJ_DIR)/barnacle.o \
 	$(HLDLL_OBJ_DIR)/barney.o \
 	$(HLDLL_OBJ_DIR)/bigmomma.o \
@@ -37,11 +39,14 @@ HLDLL_OBJS = \
 	$(HLDLL_OBJ_DIR)/bullsquid.o \
 	$(HLDLL_OBJ_DIR)/buttons.o \
 	$(HLDLL_OBJ_DIR)/cbase.o \
+	$(HLDLL_OBJ_DIR)/CGrappleTip.o \
 	$(HLDLL_OBJ_DIR)/client.o \
 	$(HLDLL_OBJ_DIR)/combat.o \
 	$(HLDLL_OBJ_DIR)/controller.o \
+	$(HLDLL_OBJ_DIR)/CPipewrench.o \
 	$(HLDLL_OBJ_DIR)/crossbow.o \
 	$(HLDLL_OBJ_DIR)/crowbar.o \
+	$(HLDLL_OBJ_DIR)/CSniperRifle.o \
 	$(HLDLL_OBJ_DIR)/defaultai.o \
 	$(HLDLL_OBJ_DIR)/doors.o \
 	$(HLDLL_OBJ_DIR)/effects.o \
@@ -65,6 +70,7 @@ HLDLL_OBJS = \
 	$(HLDLL_OBJ_DIR)/h_export.o \
 	$(HLDLL_OBJ_DIR)/handgrenade.o \
 	$(HLDLL_OBJ_DIR)/hassassin.o \
+	$(HLDLL_OBJ_DIR)/hassault.o \
 	$(HLDLL_OBJ_DIR)/headcrab.o \
 	$(HLDLL_OBJ_DIR)/healthkit.o \
 	$(HLDLL_OBJ_DIR)/hgrunt.o \
@@ -74,30 +80,42 @@ HLDLL_OBJS = \
 	$(HLDLL_OBJ_DIR)/ichthyosaur.o \
 	$(HLDLL_OBJ_DIR)/islave.o \
 	$(HLDLL_OBJ_DIR)/items.o \
+	$(HLDLL_OBJ_DIR)/kingpin.o \
 	$(HLDLL_OBJ_DIR)/leech.o \
 	$(HLDLL_OBJ_DIR)/lights.o \
+	$(HLDLL_OBJ_DIR)/m16.o \
+	$(HLDLL_OBJ_DIR)/male_assassin.o \
 	$(HLDLL_OBJ_DIR)/maprules.o \
+	$(HLDLL_OBJ_DIR)/mon_gonome.o \
 	$(HLDLL_OBJ_DIR)/monstermaker.o \
 	$(HLDLL_OBJ_DIR)/monsters.o \
 	$(HLDLL_OBJ_DIR)/monsterstate.o \
 	$(HLDLL_OBJ_DIR)/mortar.o \
 	$(HLDLL_OBJ_DIR)/mp5.o \
+	$(HLDLL_OBJ_DIR)/nam_charley.o \
 	$(HLDLL_OBJ_DIR)/nihilanth.o \
 	$(HLDLL_OBJ_DIR)/nodes.o \
 	$(HLDLL_OBJ_DIR)/observer.o \
 	$(HLDLL_OBJ_DIR)/osprey.o \
+	$(HLDLL_OBJ_DIR)/otis.o \
+	$(HLDLL_OBJ_DIR)/panthereye.o \
 	$(HLDLL_OBJ_DIR)/pathcorner.o \
+	$(HLDLL_OBJ_DIR)/pitdrone.o \
 	$(HLDLL_OBJ_DIR)/plane.o \
 	$(HLDLL_OBJ_DIR)/plats.o \
 	$(HLDLL_OBJ_DIR)/player.o \
+	$(HLDLL_OBJ_DIR)/psay.o \
 	$(HLDLL_OBJ_DIR)/python.o \
 	$(HLDLL_OBJ_DIR)/rat.o \
+	$(HLDLL_OBJ_DIR)/revolver.o \
 	$(HLDLL_OBJ_DIR)/roach.o \
 	$(HLDLL_OBJ_DIR)/rpg.o \
 	$(HLDLL_OBJ_DIR)/satchel.o \
 	$(HLDLL_OBJ_DIR)/schedule.o \
 	$(HLDLL_OBJ_DIR)/scientist.o \
 	$(HLDLL_OBJ_DIR)/scripted.o \
+	$(HLDLL_OBJ_DIR)/server_move.o \
+	$(HLDLL_OBJ_DIR)/shocktrooper.o \
 	$(HLDLL_OBJ_DIR)/shotgun.o \
 	$(HLDLL_OBJ_DIR)/skill.o \
 	$(HLDLL_OBJ_DIR)/sound.o \
@@ -105,6 +123,7 @@ HLDLL_OBJS = \
 	$(HLDLL_OBJ_DIR)/spectator.o \
 	$(HLDLL_OBJ_DIR)/squadmonster.o \
 	$(HLDLL_OBJ_DIR)/squeakgrenade.o \
+	$(HLDLL_OBJ_DIR)/stukabat.o \
 	$(HLDLL_OBJ_DIR)/subs.o \
 	$(HLDLL_OBJ_DIR)/talkmonster.o \
 	$(HLDLL_OBJ_DIR)/teamplay_gamerules.o \
@@ -117,6 +136,7 @@ HLDLL_OBJS = \
 	$(HLDLL_OBJ_DIR)/turret.o \
 	$(HLDLL_OBJ_DIR)/UserMessages.o \
 	$(HLDLL_OBJ_DIR)/util.o \
+	$(HLDLL_OBJ_DIR)/voltigore.o \
 	$(HLDLL_OBJ_DIR)/weapons.o \
 	$(HLDLL_OBJ_DIR)/weapons_shared.o \
 	$(HLDLL_OBJ_DIR)/world.o \
