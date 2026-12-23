@@ -1,5 +1,7 @@
 //mp3 support added by Killar
 
+#ifdef _WIN32
+
 #include "hud.h"
 #include "cl_util.h"
 #include "mp3.h"
@@ -152,3 +154,5 @@ int CMP3::PlayMP3(const char *pszSong)
 
 	}
 }
+
+#endif

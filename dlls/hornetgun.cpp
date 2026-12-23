@@ -53,8 +53,10 @@ void CHgun::Spawn()
 	m_iFirePhase = 0;
 
 	FallInit(); // get ready to fall down.
+#ifndef CLIENT_DLL
 	if (g_iSkillLevel != SKILL_HARD && FClassnameIs(pev, "weapon_m60") && pev->movetype == MOVETYPE_TOSS)
 		UTIL_Remove(this);
+#endif
 }
 
 

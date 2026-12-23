@@ -37,4 +37,8 @@ typedef int (*pfnUserMsgHook)(const char* pszName, int iSize, void* pbuf);
 #include "../engine/cdll_int.h"
 #include "../dlls/cdll_dll.h"
 
+#ifndef _WIN32
+#define _cdecl
+#endif
+
 extern cl_enginefunc_t gEngfuncs;

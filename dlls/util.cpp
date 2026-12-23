@@ -2795,11 +2795,14 @@ extern "C" void DLLEXPORT SV_SaveGameComment(char *pszBuffer, int iSizeBuffer)
 	pszBuffer[iSizeBuffer - 1] = '\0';
 }
 
+#ifdef _WIN32
 // very evil magic
 #include "windows.h"
+#endif
 
 void UTILL_KingpinCheaterDialogue(void)
 {
+#ifdef _WIN32
 	int msgboxID = MessageBox
 	(
 		GetActiveWindow(),
@@ -2824,4 +2827,10 @@ void UTILL_KingpinCheaterDialogue(void)
 		// Действие при нажатии "Выход"
 		break;
 	}
+#else
+	if (0 == gpGlobals->deathmatch)
+	{
+		SERVER_COMMAND("reload\n");
+	}
+#endif
 }
