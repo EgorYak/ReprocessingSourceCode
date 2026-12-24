@@ -1,34 +1,42 @@
-```sh
-#!/bin/sh
+#!/bin/bash
 
-set -e
+OBJCOPY=objcopy
 
-if [ "$#" -lt 1 ]; then
-    echo "Usage: $0 input-file"
-    exit 2
+function usage {
+	echo "$0 /path/to/input/file [-o /path/to/output/file ]"
+	echo ""
+}
+
+if [ $# == 0 ]; then
+	usage
+	exit 2
 fi
 
-INPUT="$1"
-OBJCOPY="${OBJCOPY:-objcopy}"
+if [ $(basename $1) == $1 ]; then
+	INFILEDIR=$PWD
+else
+	INFILEDIR=$(cd ${1%/*} && echo $PWD)
+fi
+INFILE=$(basename $1)
 
-if [ ! -f "$INPUT" ]; then
-    echo "Error: File not found: $INPUT"
-    exit 1
+OUTFILEDIR=$INFILEDIR
+OUTFILE=$INFILE.dbg
+
+while getopts "o:" opt; do
+	case $opt in
+		o)
+			OUTFILEDIR=$(cd ${OPTARG%/*} && echo $PWD)
+			OUTFILE=$(basename $OPTARG)
+			;;
+	esac
+done
+
+if [ "$OUTFILEDIR" != "$INFILEDIR" ]; then
+	INFILE=${INFILEDIR}/${INFILE}
+	OUTFILE=${OUTFILEDIR}/${OUTFILE}
 fi
 
-OUTPUT="${INPUT}.dbg"
-
-echo "Extracting debug symbols..."
-
-"$OBJCOPY" --only-keep-debug "$INPUT" "$OUTPUT"
-
-echo "Stripping release binary..."
-
-"$OBJCOPY" --strip-debug "$INPUT"
-
-echo "Adding debug link..."
-
-"$OBJCOPY" --add-gnu-debuglink="$OUTPUT" "$INPUT"
-
-echo "Done: $OUTPUT"
-```
+pushd "$INFILEDIR"
+$OBJCOPY "$INFILE" "$OUTFILE"
+$OBJCOPY --add-gnu-debuglink="$OUTFILE" "$INFILE"
+popd
