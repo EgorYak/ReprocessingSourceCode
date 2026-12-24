@@ -1,43 +1,62 @@
-#!/bin/bash
+```bash
+#!/usr/bin/env bash
 
-OBJCOPY=objcopy
+set -e
+
+OBJCOPY="${OBJCOPY:-objcopy}"
 
 function usage {
-	echo "$0 /path/to/input/file [-o /path/to/output/file ]"
-	echo ""
+    echo "$0 /path/to/input/file [-o /path/to/output/file]"
+    echo ""
 }
 
-if [ $# == 0 ]; then
-	usage
-	exit 2
+if [ $# -eq 0 ]; then
+    usage
+    exit 2
 fi
 
-if [ $(basename $1) == $1 ]; then
-	INFILEDIR=$PWD
-else
-	INFILEDIR=$(cd ${1%/*} && echo $PWD)
-fi
-INFILE=$(basename $1)
+INPUT="$1"
+shift
 
-OUTFILEDIR=$INFILEDIR
-OUTFILE=$INFILE.dbg
+if [ ! -f "$INPUT" ]; then
+    echo "Error: input file not found: $INPUT"
+    exit 1
+fi
+
+INFILEDIR=$(cd "$(dirname "$INPUT")" && pwd)
+INFILE=$(basename "$INPUT")
+
+OUTFILEDIR="$INFILEDIR"
+OUTFILE="$INFILE.dbg"
 
 while getopts "o:" opt; do
-	case $opt in
-		o)
-			OUTFILEDIR=$(cd ${OPTARG%/*} && echo $PWD)
-			OUTFILE=$(basename $OPTARG)
-			;;
-	esac
+    case "$opt" in
+        o)
+            mkdir -p "$(dirname "$OPTARG")"
+            OUTFILEDIR=$(cd "$(dirname "$OPTARG")" && pwd)
+            OUTFILE=$(basename "$OPTARG")
+            ;;
+        *)
+            usage
+            exit 2
+            ;;
+    esac
 done
 
-if [ "$OUTFILEDIR" != "$INFILEDIR" ]; then
-	INFILE=${INFILEDIR}/${INFILE}
-	OUTFILE=${OUTFILEDIR}/${OUTFILE}
-fi
+INFILE="$INFILEDIR/$INFILE"
+OUTFILE="$OUTFILEDIR/$OUTFILE"
 
-pushd "$INFILEDIR"
-$OBJCOPY "$INFILE" "$OUTFILE"
-$OBJCOPY --add-gnu-debuglink="$OUTFILE" "$INFILE"
-popd
+echo "Generating debug symbols:"
+echo "Input:  $INFILE"
+echo "Output: $OUTFILE"
 
+# Extract debug symbols.
+"$OBJCOPY" --only-keep-debug "$INFILE" "$OUTFILE"
+
+# Remove debug symbols from the original library.
+"$OBJCOPY" --strip-debug "$INFILE"
+
+# Attach debug symbol reference.
+"$OBJCOPY" --add-gnu-debuglink="$OUTFILE" "$INFILE"
+
+echo "Debug symbols generated successfully: $OUTFILE"
