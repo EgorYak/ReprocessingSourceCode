@@ -17,9 +17,9 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386 && sudo apt-get update
           if [[ "${{ matrix.compiler }}" == "clang++" ]]; then
-            sudo apt-get install -y clang g++-multilib libgl-dev:i386
+            sudo apt-get install -y clang g++-multilib libgl-dev:i386 libsdl2-dev:i386
           elif [[ "${{ matrix.compiler }}" == "g++" ]]; then
-            sudo apt-get install -y g++-multilib libgl-dev:i386
+            sudo apt-get install -y g++-multilib libgl-dev:i386 libsdl2-dev:i386
           fi
 
       - name: Build
