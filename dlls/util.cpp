@@ -2840,13 +2840,33 @@ void UTILL_KingpinCheaterDialogue(void)
 	void* sdl2Lib = dlopen(SDL2_FULL_LIBNAME, RTLD_NOW|RTLD_LOCAL);
 	if (sdl2Lib)
 	{
-		decltype(SDL_ShowMessageBox)* ShowMessageBox = dlsym(sdl2Lib, "SDL_ShowMessageBox");
-		decltype(SDL_SetRelativeMouseMode)* SetRelativeMouseMode = dlsym(sdl2Lib, "SDL_SetRelativeMouseMode");
-		decltype(SDL_GetGrabbedWindow)* GetGrabbedWindow = dlsym(sdl2Lib, "SDL_GetGrabbedWindow");
-		decltype(SDL_SetWindowGrab)* SetWindowGrab = dlsym(sdl2Lib, "SDL_SetWindowGrab");
-		decltype(SDL_ShowCursor)* ShowCursor = dlsym(sdl2Lib, "SDL_ShowCursor");
-		decltype(SDL_GetAudioDeviceStatus)* GetAudioDeviceStatus = dlsym(sdl2Lib, "SDL_GetAudioDeviceStatus");
-		decltype(SDL_PauseAudioDevice)* PauseAudioDevice = dlsym(sdl2Lib, "SDL_PauseAudioDevice");
+		decltype(SDL_ShowMessageBox)* ShowMessageBox =
+			reinterpret_cast<decltype(SDL_ShowMessageBox)*>(
+				dlsym(sdl2Lib, "SDL_ShowMessageBox"));
+
+		decltype(SDL_SetRelativeMouseMode)* SetRelativeMouseMode =
+			reinterpret_cast<decltype(SDL_SetRelativeMouseMode)*>(
+				dlsym(sdl2Lib, "SDL_SetRelativeMouseMode"));
+
+		decltype(SDL_GetGrabbedWindow)* GetGrabbedWindow =
+			reinterpret_cast<decltype(SDL_GetGrabbedWindow)*>(
+				dlsym(sdl2Lib, "SDL_GetGrabbedWindow"));
+
+		decltype(SDL_SetWindowGrab)* SetWindowGrab =
+			reinterpret_cast<decltype(SDL_SetWindowGrab)*>(
+				dlsym(sdl2Lib, "SDL_SetWindowGrab"));
+
+		decltype(SDL_ShowCursor)* ShowCursor =
+			reinterpret_cast<decltype(SDL_ShowCursor)*>(
+				dlsym(sdl2Lib, "SDL_ShowCursor"));
+
+		decltype(SDL_GetAudioDeviceStatus)* GetAudioDeviceStatus =
+			reinterpret_cast<decltype(SDL_GetAudioDeviceStatus)*>(
+				dlsym(sdl2Lib, "SDL_GetAudioDeviceStatus"));
+
+		decltype(SDL_PauseAudioDevice)* PauseAudioDevice =
+			reinterpret_cast<decltype(SDL_PauseAudioDevice)*>(
+				dlsym(sdl2Lib, "SDL_PauseAudioDevice"));
 
 		if (ShowMessageBox && SetRelativeMouseMode && GetGrabbedWindow && SetWindowGrab && ShowCursor && GetAudioDeviceStatus && PauseAudioDevice)
 		{
