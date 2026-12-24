@@ -68,7 +68,13 @@ jobs:
           msbuild-architecture: x86
 
       - name: Build
-        run: MSBuild -maxCpuCount:2 -property:Configuration=Release -target:Rebuild projects/vs2019/projects.sln
+        run: >
+          MSBuild -maxCpuCount:2
+          -property:Configuration=Release
+          -property:WindowsTargetPlatformVersion=10.0.26100.0
+          -property:PlatformToolset=v145
+          -target:Rebuild
+          projects/vs2019/projects.sln
 
       - name: Deploy
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
