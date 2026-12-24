@@ -724,7 +724,8 @@ CBaseEntity* CHassault::Kick()
 	if (tr.pHit)
 	{
 		CBaseEntity* pEntity = CBaseEntity::Instance(tr.pHit);
-		return pEntity;
+		if (FBitSet(pEntity->pev->flags, FL_MONSTER))
+			return pEntity;
 	}
 
 	return NULL;
