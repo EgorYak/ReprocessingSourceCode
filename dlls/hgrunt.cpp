@@ -839,7 +839,7 @@ CBaseEntity* CHGrunt::Kick()
 	if (tr.pHit)
 	{
 		CBaseEntity* pEntity = CBaseEntity::Instance(tr.pHit);
-		if (FBitSet(pEntity->pev->flags, FL_MONSTER))
+		if (FBitSet(pEntity->pev->flags, FL_MONSTER) || FBitSet(pEntity->pev->flags, FL_CLIENT))
 			return pEntity;
 	}
 
