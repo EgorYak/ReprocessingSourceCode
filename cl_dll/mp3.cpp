@@ -181,7 +181,7 @@ int CMP3::PlayMP3(const char *pszSong)
 
 	const int written = snprintf(cmd, sizeof(cmd), "mp3 play \"media/%s\"\n", pszSong);
 	if (written < 0 || written >= (int)sizeof(cmd))
-		return;
+		return 0;
 
 	gEngfuncs.pfnClientCmd(cmd);
 	return 1;
