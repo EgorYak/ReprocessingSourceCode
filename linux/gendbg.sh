@@ -1,17 +1,12 @@
-```bash
-#!/usr/bin/env bash
+```sh
+#!/bin/sh
 
 set -e
 
 OBJCOPY="${OBJCOPY:-objcopy}"
 
-function usage {
-    echo "$0 /path/to/input/file [-o /path/to/output/file]"
-    echo ""
-}
-
-if [ $# -eq 0 ]; then
-    usage
+if [ "$#" -lt 1 ]; then
+    echo "Usage: $0 input-file [-o output-file]"
     exit 2
 fi
 
@@ -23,7 +18,7 @@ if [ ! -f "$INPUT" ]; then
     exit 1
 fi
 
-INFILEDIR=$(cd "$(dirname "$INPUT")" && pwd)
+INFILEDIR=$(dirname "$INPUT")
 INFILE=$(basename "$INPUT")
 
 OUTFILEDIR="$INFILEDIR"
@@ -32,12 +27,11 @@ OUTFILE="$INFILE.dbg"
 while getopts "o:" opt; do
     case "$opt" in
         o)
-            mkdir -p "$(dirname "$OPTARG")"
-            OUTFILEDIR=$(cd "$(dirname "$OPTARG")" && pwd)
+            OUTFILEDIR=$(dirname "$OPTARG")
+            mkdir -p "$OUTFILEDIR"
             OUTFILE=$(basename "$OPTARG")
             ;;
         *)
-            usage
             exit 2
             ;;
     esac
@@ -46,17 +40,11 @@ done
 INFILE="$INFILEDIR/$INFILE"
 OUTFILE="$OUTFILEDIR/$OUTFILE"
 
-echo "Generating debug symbols:"
-echo "Input:  $INFILE"
-echo "Output: $OUTFILE"
+echo "Generating debug symbols: $OUTFILE"
 
-# Extract debug symbols.
 "$OBJCOPY" --only-keep-debug "$INFILE" "$OUTFILE"
-
-# Remove debug symbols from the original library.
 "$OBJCOPY" --strip-debug "$INFILE"
-
-# Attach debug symbol reference.
 "$OBJCOPY" --add-gnu-debuglink="$OUTFILE" "$INFILE"
 
-echo "Debug symbols generated successfully: $OUTFILE"
+echo "Debug symbols generated successfully"
+```
