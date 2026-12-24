@@ -44,6 +44,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build
+        run: |
+          cd linux
+          make CFG=release COMPILER=clang++ hl -j1
+          make CFG=release COMPILER=clang++ hl_cdll -j1
+            
+      - name: Build
         run: docker run --rm -v ${{ github.workspace }}:/src -w /src registry.gitlab.steamos.cloud/steamrt/scout/sdk/i386:latest sh -c 'cd /src/linux && make CFG=release COMPILER=g++-9 -j2'
 
       - name: Deploy
