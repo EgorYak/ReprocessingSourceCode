@@ -3,48 +3,32 @@
 
 set -e
 
-OBJCOPY="${OBJCOPY:-objcopy}"
-
 if [ "$#" -lt 1 ]; then
-    echo "Usage: $0 input-file [-o output-file]"
+    echo "Usage: $0 input-file"
     exit 2
 fi
 
 INPUT="$1"
-shift
+OBJCOPY="${OBJCOPY:-objcopy}"
 
 if [ ! -f "$INPUT" ]; then
-    echo "Error: input file not found: $INPUT"
+    echo "Error: File not found: $INPUT"
     exit 1
 fi
 
-INFILEDIR=$(dirname "$INPUT")
-INFILE=$(basename "$INPUT")
+OUTPUT="${INPUT}.dbg"
 
-OUTFILEDIR="$INFILEDIR"
-OUTFILE="$INFILE.dbg"
+echo "Extracting debug symbols..."
 
-while getopts "o:" opt; do
-    case "$opt" in
-        o)
-            OUTFILEDIR=$(dirname "$OPTARG")
-            mkdir -p "$OUTFILEDIR"
-            OUTFILE=$(basename "$OPTARG")
-            ;;
-        *)
-            exit 2
-            ;;
-    esac
-done
+"$OBJCOPY" --only-keep-debug "$INPUT" "$OUTPUT"
 
-INFILE="$INFILEDIR/$INFILE"
-OUTFILE="$OUTFILEDIR/$OUTFILE"
+echo "Stripping release binary..."
 
-echo "Generating debug symbols: $OUTFILE"
+"$OBJCOPY" --strip-debug "$INPUT"
 
-"$OBJCOPY" --only-keep-debug "$INFILE" "$OUTFILE"
-"$OBJCOPY" --strip-debug "$INFILE"
-"$OBJCOPY" --add-gnu-debuglink="$OUTFILE" "$INFILE"
+echo "Adding debug link..."
 
-echo "Debug symbols generated successfully"
+"$OBJCOPY" --add-gnu-debuglink="$OUTPUT" "$INPUT"
+
+echo "Done: $OUTPUT"
 ```
