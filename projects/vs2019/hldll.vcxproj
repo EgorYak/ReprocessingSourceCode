@@ -68,6 +68,10 @@
     <EnableClangTidyCodeAnalysis>true</EnableClangTidyCodeAnalysis>
     <OutDir>E:\steam\steamapps\common\Half-Life\Reprocessing\dlls</OutDir>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <OutDir>$(ProjectDir)$(Configuration)\hldll\</OutDir>
+    <IntDir>$(ProjectDir)$(Configuration)\hldll\int\</IntDir>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseGateseqTest|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <IntDir>$(SolutionDir)$(Configuration)\$(ProjectName)\int\</IntDir>
