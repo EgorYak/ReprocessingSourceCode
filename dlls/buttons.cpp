@@ -400,20 +400,21 @@ void CBaseButton::Precache()
 void CBaseButton::ProcessChild(void)
 {
 	if (!m_pParent) return;
-
+	// A lot of very evil hacky shit. Just for one moment on map.
+	if (m_toggle_state == TS_GOING_UP || m_toggle_state == TS_GOING_DOWN)
+	{
+		ClearBits(pev->flags, FL_CHILD);
+		return;
+	}
 	CBaseEntity::ProcessChild();
-	/*
-	pev->solid = SOLID_NOT;
-	pev->movetype = MOVETYPE_NOCLIP;
-	*/
-	m_vecPosition1 = pev->origin;
-	// Subtract 2 from size because the engine expands bboxes by 1 in all directions making the size too big
-	m_vecPosition2 = m_vecPosition1 + (pev->movedir * (fabs(pev->movedir.x * (pev->size.x - 2)) + fabs(pev->movedir.y * (pev->size.y - 2)) + fabs(pev->movedir.z * (pev->size.z - 2)) - m_flLip));
-
-
-	// Is this a non-moving button?
-	if (((m_vecPosition2 - m_vecPosition1).Length() < 1) || (pev->spawnflags & SF_BUTTON_DONTMOVE) != 0)
-		m_vecPosition2 = m_vecPosition1;
+	if ((pev->spawnflags & SF_BUTTON_DONTMOVE) == 0)
+	{
+		SetMovedir(pev);
+		pev->angles = pParentAngles;
+		m_vecPosition1 = pev->origin;
+		// Subtract 2 from size because the engine expands bboxes by 1 in all directions making the size too big
+		m_vecPosition2 = m_vecPosition1 + (pev->movedir * (fabs(pev->movedir.x * (pev->size.x - 2)) + fabs(pev->movedir.y * (pev->size.y - 2)) + fabs(pev->movedir.z * (pev->size.z - 2)) - m_flLip));
+	}
 }
 
 //
@@ -527,7 +528,9 @@ void CBaseButton::Spawn()
 		pev->nextthink = gpGlobals->time + 0.5; // no hurry, make sure everything else spawns
 	}
 
+	Vector oldangle = pev->angles;
 	SetMovedir(pev);
+	ChildOldAngles = oldangle;
 
 	pev->movetype = MOVETYPE_PUSH;
 	pev->solid = SOLID_BSP;

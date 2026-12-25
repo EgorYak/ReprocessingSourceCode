@@ -1257,15 +1257,16 @@ void CFurniture::Spawn()
 	//	pev->nextthink += 1.0;
 	//	SetThink (WalkMonsterDelay);
 
-	ResetSequenceInfo();
-	pev->iuser1 = 2;
-	MonsterInit();
-
 	if (FBitSet(pev->spawnflags, 16))
 	{
+		pev->movetype = MOVETYPE_NOCLIP;
 		SET_SIZE(ENT(pev), g_vecZero, g_vecZero);
 		pev->solid = SOLID_NOT;
 	}
+
+	ResetSequenceInfo();
+	pev->iuser1 = 2;
+	MonsterInit();
 }
 
 //=========================================================
