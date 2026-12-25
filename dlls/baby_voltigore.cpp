@@ -1105,3 +1105,174 @@ CBaseEntity* COFBabyVoltigore::CheckTraceHullAttack( float flDist, int iDamage, 
 
 	return NULL;
 }
+
+
+class COFSmallVoltigore : public COFBabyVoltigore
+{
+public:
+	void Spawn() override;
+	void Precache() override;
+	void HandleAnimEvent(MonsterEvent_t *pEvent) override;
+	void SetObjectCollisionBox() override
+	{
+		pev->absmin = pev->origin + Vector(-16, -16, 0);
+		pev->absmax = pev->origin + Vector(16, 16, 32);
+	}
+};
+LINK_ENTITY_TO_CLASS(monster_alien_smallvoltigore, COFSmallVoltigore);
+
+//=========================================================
+// HandleAnimEvent - catches the monster-specific messages
+// that occur when tagged animation frames are played.
+//
+// Returns number of events handled, 0 if none.
+//=========================================================
+void COFSmallVoltigore::HandleAnimEvent(MonsterEvent_t *pEvent)
+{
+	switch (pEvent->event)
+	{
+	case BABYVOLTIGORE_AE_LEFT_PUNCH:
+	{
+		CBaseEntity *pHurt = CheckTraceHullAttack(BABYVOLTIGORE_MELEE_DIST, gSkillData.voltigoreDmgPunch / 5, DMG_CLUB);
+
+		if (pHurt)
+		{
+			pHurt->pev->punchangle.y = -25;
+			pHurt->pev->punchangle.x = 8;
+
+			// OK to use gpGlobals without calling MakeVectors, cause CheckTraceHullAttack called it above.
+			if (pHurt->IsPlayer())
+			{
+				// this is a player. Knock him around.
+				pHurt->pev->velocity = pHurt->pev->velocity + gpGlobals->v_right * 250;
+			}
+
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackHitSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+
+			Vector vecArmPos, vecArmAng;
+			GetAttachment(0, vecArmPos, vecArmAng);
+			SpawnBlood(vecArmPos, pHurt->BloodColor(), 25);// a little surface blood.
+		}
+		else
+		{
+			// Play a random attack miss sound
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackMissSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+		}
+	}
+	break;
+
+	case BABYVOLTIGORE_AE_RIGHT_PUNCH:
+	{
+		CBaseEntity *pHurt = CheckTraceHullAttack(BABYVOLTIGORE_MELEE_DIST, gSkillData.voltigoreDmgPunch / 5, DMG_CLUB);
+
+		if (pHurt)
+		{
+			pHurt->pev->punchangle.y = 25;
+			pHurt->pev->punchangle.x = 8;
+
+			// OK to use gpGlobals without calling MakeVectors, cause CheckTraceHullAttack called it above.
+			if (pHurt->IsPlayer())
+			{
+				// this is a player. Knock him around.
+				pHurt->pev->velocity = pHurt->pev->velocity + gpGlobals->v_right * -250;
+			}
+
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackHitSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+
+			Vector vecArmPos, vecArmAng;
+			GetAttachment(0, vecArmPos, vecArmAng);
+			SpawnBlood(vecArmPos, pHurt->BloodColor(), 25);// a little surface blood.
+		}
+		else
+		{
+			// Play a random attack miss sound
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackMissSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+		}
+	}
+	break;
+
+	default:
+		COFBabyVoltigore::HandleAnimEvent(pEvent);
+		break;
+	}
+}
+
+//=========================================================
+// Spawn
+//=========================================================
+void COFSmallVoltigore::Spawn()
+{
+	Precache();
+
+	SET_MODEL(ENT(pev), "models/small_voltigore.mdl");
+	UTIL_SetSize(pev, Vector(-16, -16, 0), Vector(16, 16, 32));
+
+	pev->solid = SOLID_SLIDEBOX;
+	pev->movetype = MOVETYPE_STEP;
+	m_bloodColor = BLOOD_COLOR_GREEN;
+	pev->effects = 0;
+	pev->health = gSkillData.voltigoreHealth / 5;
+	m_flFieldOfView = 0.2;// indicates the width of this monster's forward view cone ( as a dotproduct result )
+	m_MonsterState = MONSTERSTATE_NONE;
+	m_afCapability = 0;
+	m_afCapability |= bits_CAP_SQUAD | bits_CAP_TURN_HEAD;
+
+	m_HackedGunPos = Vector(24, 64, 48);
+
+	m_flNextSpeakTime = m_flNextWordTime = gpGlobals->time + 10 + RANDOM_LONG(0, 10);
+
+	m_flNextBeamAttackCheck = gpGlobals->time;
+	m_fDeathCharge = false;
+	m_flDeathStartTime = gpGlobals->time;
+
+	MonsterInit();
+}
+
+//=========================================================
+// Precache - precaches all resources this monster needs
+//=========================================================
+void COFSmallVoltigore::Precache()
+{
+	int i;
+
+	PRECACHE_MODEL("models/small_voltigore.mdl");
+
+	for (i = 0; i < ARRAYSIZE(pAttackHitSounds); i++)
+		PRECACHE_SOUND((char *)pAttackHitSounds[i]);
+
+	for (i = 0; i < ARRAYSIZE(pAttackMissSounds); i++)
+		PRECACHE_SOUND((char *)pAttackMissSounds[i]);
+
+	for (i = 0; i < ARRAYSIZE(pPainSounds); i++)
+		PRECACHE_SOUND((char *)pPainSounds[i]);
+
+	for (i = 0; i < ARRAYSIZE(pAlertSounds); i++)
+		PRECACHE_SOUND((char *)pAlertSounds[i]);
+
+	PRECACHE_SOUND_ARRAY(pAttackSounds);
+
+	PRECACHE_SOUND("voltigore/voltigore_attack_shock.wav");
+
+	PRECACHE_SOUND("voltigore/voltigore_communicate1.wav");
+	PRECACHE_SOUND("voltigore/voltigore_communicate2.wav");
+	PRECACHE_SOUND("voltigore/voltigore_communicate3.wav");
+
+	PRECACHE_SOUND("voltigore/voltigore_die1.wav");
+	PRECACHE_SOUND("voltigore/voltigore_die2.wav");
+	PRECACHE_SOUND("voltigore/voltigore_die3.wav");
+
+	PRECACHE_SOUND("voltigore/voltigore_footstep1.wav");
+	PRECACHE_SOUND("voltigore/voltigore_footstep2.wav");
+	PRECACHE_SOUND("voltigore/voltigore_footstep3.wav");
+
+	PRECACHE_SOUND("voltigore/voltigore_run_grunt1.wav");
+	PRECACHE_SOUND("voltigore/voltigore_run_grunt2.wav");
+
+	PRECACHE_SOUND("hassault/hw_shoot1.wav");
+
+	PRECACHE_SOUND("debris/beamstart2.wav");
+
+	iBabyVoltigoreMuzzleFlash = PRECACHE_MODEL("sprites/muz4.spr");
+
+	UTIL_PrecacheOther("charged_bolt");
+}
