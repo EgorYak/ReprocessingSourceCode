@@ -409,7 +409,7 @@ void CBaseButton::ProcessChild(void)
 	CBaseEntity::ProcessChild();
 	if ((pev->spawnflags & SF_BUTTON_DONTMOVE) == 0)
 	{
-		SetMovedir(pev);
+		//SetMovedir(pev);
 		pev->angles = pParentAngles;
 		m_vecPosition1 = pev->origin;
 		// Subtract 2 from size because the engine expands bboxes by 1 in all directions making the size too big
