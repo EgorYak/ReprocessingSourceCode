@@ -160,9 +160,7 @@ static float BloodVectorDistanceSquared(
 
 // Debug overlay: 1 = hit marker/normal, 2 = captured polygon edges, 4 = log counts.
 // Change the mask and rebuild this file to select diagnostics.
-#ifndef BLOOD_DECAL_DEBUG_MASK
 #define BLOOD_DECAL_DEBUG_MASK 0
-#endif
 
 static void BD_DebugLine(const float* a, const float* b,
     float r, float g, float blue)
