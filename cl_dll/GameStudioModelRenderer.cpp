@@ -221,7 +221,9 @@ void CGameStudioModelRenderer::StudioDrawBurnSprites()
 		0
 	);
 
-	if (m_pBurnSprite && m_pBurnSprite->type != mod_sprite)
+	if (!m_pBurnSprite)
+		return;
+	if (m_pBurnSprite || m_pBurnSprite->type != mod_sprite)
 	{
 		m_pBurnSprite = NULL;
 		return;

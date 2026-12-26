@@ -195,6 +195,14 @@ int CHud::MsgFunc_StudioDecal(const char *pszName, int iSize, void *pbuf)
 
 	//g_StudioRenderer.StudioDecalForEntity(pos, normal, decalType, pEntity);
 	//g_StudioRenderer.Decals_Add(entindex, pos, normal, decalType);
+	/*
+	R_AddBloodDecal(
+		entindex,
+		pos,
+		normal,
+		10
+	);
+	*/
 
 	return 1;
 }
