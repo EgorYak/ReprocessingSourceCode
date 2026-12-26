@@ -1563,10 +1563,10 @@ void CBaseMonster::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector ve
 		TraceBleed(flDamage, vecDir, ptr, bitsDamageType);
 		AddMultiDamage(pevAttacker, this, flDamage, bitsDamageType);
 		//RENDERERS START
-		//if (BloodColor() == BLOOD_COLOR_YELLOW || BloodColor() == BLOOD_COLOR_GREEN)
-		//	UTIL_StudioDecal(ptr->vecPlaneNormal, ptr->vecEndPos, "shot_alien", ENTINDEX(ptr->pHit));
-		//else
-		//	UTIL_StudioDecal(ptr->vecPlaneNormal, ptr->vecEndPos, "shot_human", ENTINDEX(ptr->pHit));
+		if (BloodColor() == BLOOD_COLOR_YELLOW || BloodColor() == BLOOD_COLOR_GREEN)
+			UTIL_StudioDecal(ptr->vecPlaneNormal, ptr->vecEndPos, 1, ENTINDEX(ptr->pHit));
+		else
+			UTIL_StudioDecal(ptr->vecPlaneNormal, ptr->vecEndPos, 0, ENTINDEX(ptr->pHit));
 		//RENDERERS END
 	}
 }

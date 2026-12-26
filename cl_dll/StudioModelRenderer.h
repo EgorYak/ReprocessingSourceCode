@@ -17,72 +17,6 @@ struct extra_entity_info_t
 	int		m_nEventSequence;
 };
 
-//RENDERERS START
-/*
-#include "PlatformHeaders.h"
-#include <GL/gl.h>
-#include "dlight.h"
-#include "STDIO.H"
-#include "STDLIB.H"
-#include "MATH.H"
-#include "triangleapi.h"
-struct decalgroupentry_t
-{
-	char szName[64];
-	int gl_texid;
-	int xsize, ysize;
-	struct decalgroup_t *group;
-};
-
-struct decalvert_t
-{
-	int vertindex;
-	float texcoord[2];
-};
-
-struct decalvertinfo_t
-{
-	Vector position;
-	byte boneindex;
-};
-
-struct decalpoly_t
-{
-	decalvert_t *verts;
-	int numverts;
-};
-
-struct studiodecal_t
-{
-	int entindex;
-
-	decalpoly_t *polys;
-	int numpolys;
-
-	decalvertinfo_t *verts;
-	int numverts;
-
-	const decalgroupentry_t *texture;
-
-	int totaldecals;
-	studiodecal_t *next; // linked list on this entity
-};
-
-struct studiovert_t
-{
-	int vertindex;
-	int normindex;
-	int texcoord[2];
-	byte boneindex;
-};
-
-struct studiotri_t
-{
-	studiovert_t verts[3];
-};
-*/
-//RENDERERS END
-
 /*
 ====================
 CStudioModelRenderer
@@ -283,34 +217,4 @@ public:
 
 	// mirror model polys
 	bool g_bRenderMirroredViewModel = false;
-
-	//RENDERERS START
-	/*
-public:
-	Vector			m_vVertexTransform[MAXSTUDIOVERTS];	// transformed vertices
-	Vector			m_vNormalTransform[MAXSTUDIOVERTS]; // transformed normals
-
-	Vector			*m_pVertexTransform; // pointer to vertex transform
-	Vector			*m_pNormalTransform; // pointer to normal transform
-
-	studiohdr_t		*m_pTextureHeader;
-
-	model_t *Mod_LoadModel(char *szName);
-
-	virtual void	StudioSetupTextureHeader(void);
-
-	//virtual void	StudioDrawDecals(void);
-	virtual studiodecal_t *StudioAllocDecal(void);
-	virtual studiodecal_t *StudioAllocDecalSlot(void);
-
-	//virtual void	StudioDecalExternal(Vector vpos, Vector vnorm, const char *name);
-	virtual void	vectorSubtract(Vector veca, Vector vecb, Vector out);
-	virtual void	StudioDecalForEntity(Vector position, Vector normal, int type, cl_entity_t *pEntity);
-	virtual void	StudioDecalForSubModel(Vector position, Vector normal, studiodecal_t *decal);
-	virtual void	StudioDecalTriangle(studiotri_t *tri, Vector position, Vector normal, studiodecal_t *decal);
-
-	studiodecal_t	m_pStudioDecals[512];
-	int				m_iNumStudioDecals;
-	*/
-	//RENDERERS END
 };

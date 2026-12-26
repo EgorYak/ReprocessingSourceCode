@@ -183,7 +183,7 @@ int CHud::MsgFunc_StudioDecal(const char *pszName, int iSize, void *pbuf)
 	normal.y = READ_COORD();
 	normal.z = READ_COORD();
 	int entindex = READ_SHORT();
-	int decalType = 64;
+	int decalType = READ_SHORT();
 
 	if (!entindex)
 		return 1;
@@ -195,14 +195,13 @@ int CHud::MsgFunc_StudioDecal(const char *pszName, int iSize, void *pbuf)
 
 	//g_StudioRenderer.StudioDecalForEntity(pos, normal, decalType, pEntity);
 	//g_StudioRenderer.Decals_Add(entindex, pos, normal, decalType);
-	/*
 	R_AddBloodDecal(
 		entindex,
 		pos,
 		normal,
+		decalType,
 		10
 	);
-	*/
 
 	return 1;
 }

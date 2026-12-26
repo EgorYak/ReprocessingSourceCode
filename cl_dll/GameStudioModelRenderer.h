@@ -24,4 +24,14 @@ public:
 protected:
 	int StudioFindBone(const char* name);
 	void StudioDrawBurnSprites();
+	void StudioDrawGeometricBloodDecals();
+
 };
+
+void R_AddBloodDecal(
+	int entityIndex,
+	const float* position,
+	const float* normal,
+	int type,
+	float size
+);

@@ -269,7 +269,7 @@ extern void UTIL_ScreenFadeAll(const Vector& color, float fadeTime, float holdTi
 extern void UTIL_ScreenFade(CBaseEntity* pEntity, const Vector& color, float fadeTime, float fadeHold, int alpha, int flags);
 
 //RENDERERS START
-extern void			UTIL_StudioDecal(const Vector& normal, const Vector& position, const char *name, int entindex);
+extern void			UTIL_StudioDecal(const Vector& normal, const Vector& position, int type, int entindex);
 //RENDERERS END
 
 typedef enum

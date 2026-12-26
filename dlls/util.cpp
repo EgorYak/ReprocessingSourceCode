@@ -2720,7 +2720,7 @@ bool CRestore::BufferCheckZString(const char* string)
 
 //RENDERERS START
 
-void UTIL_StudioDecal(const Vector& normal, const Vector& position, const char *name, int entindex)
+void UTIL_StudioDecal(const Vector& normal, const Vector& position, int type, int entindex)
 {
 	int index = gDecals[13].index;
 	ALERT(at_console, "UTIL_StudioDecal");
@@ -2732,7 +2732,7 @@ void UTIL_StudioDecal(const Vector& normal, const Vector& position, const char *
 	WRITE_COORD(normal.y);
 	WRITE_COORD(normal.z);
 	WRITE_SHORT(entindex);
-	//WRITE_SHORT(index);
+	WRITE_SHORT(type);
 	MESSAGE_END();
 }
 //RENDERERS END

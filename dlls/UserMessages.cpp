@@ -65,7 +65,7 @@ void LinkUserMessages()
 	gmsgStatusValue = REG_USER_MSG("StatusValue", 3);
 
 	//RENDERERS START
-	gmsgStudioDecal = REG_USER_MSG("StudioDecal", 14);
+	gmsgStudioDecal = REG_USER_MSG("StudioDecal", 16);
 	//RENDERERS END
 	gmsgPlayMP3 = REG_USER_MSG("PlayMP3", -1);
 	gmsgImpact = REG_USER_MSG("Impact", -1);
