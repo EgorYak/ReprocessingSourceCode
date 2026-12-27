@@ -56,6 +56,34 @@ static int g_BDFragmentCount = 0;
 static int g_BDFragmentOverwriteIndex = 0;
 static int g_BDImpactWrite = 0;
 
+// In-place array rotation helpers. When the ring is full, overwriteIndex is
+// the oldest slot. Rotate that slot to zero before stable expiration compaction.
+static void BD_ReverseFragments(int first, int last)
+{
+    while (first < last)
+    {
+        studio_decal_fragment_t temp = g_BDFragments[first];
+        g_BDFragments[first] = g_BDFragments[last];
+        g_BDFragments[last] = temp;
+        ++first;
+        --last;
+    }
+}
+
+static void BD_RotateOldestFragmentToFront()
+{
+    if (g_BDFragmentCount <= 0 || g_BDFragmentCount >= STUDIO_DECAL_MAX_FRAGMENTS ||
+        g_BDFragmentOverwriteIndex <= 0 ||
+        g_BDFragmentOverwriteIndex >= g_BDFragmentCount)
+        return;
+
+    const int split = g_BDFragmentOverwriteIndex;
+    BD_ReverseFragments(0, split - 1);
+    BD_ReverseFragments(split, g_BDFragmentCount - 1);
+    BD_ReverseFragments(0, g_BDFragmentCount - 1);
+    g_BDFragmentOverwriteIndex = 0;
+}
+
 void R_AddStudioDecal(
     int entityIndex,
     const float* position,
@@ -197,22 +225,21 @@ void CGameStudioModelRenderer::Init()
 
 int CGameStudioModelRenderer::StudioFindBone(const char* name)
 {
-	int i;
-	mstudiobone_t* bones;
+    if (!m_pStudioHeader || !name ||
+        m_pStudioHeader->numbones <= 0 ||
+        m_pStudioHeader->numbones > MAXSTUDIOBONES ||
+        !SD_StudioRangeValid(m_pStudioHeader, m_pStudioHeader->boneindex,
+            (unsigned int)m_pStudioHeader->numbones * sizeof(mstudiobone_t)))
+        return -1;
 
-	if (!m_pStudioHeader || !name)
-		return -1;
-
-	bones = (mstudiobone_t*)((byte*)m_pStudioHeader +
-		m_pStudioHeader->boneindex);
-
-	for (i = 0; i < m_pStudioHeader->numbones; i++)
-	{
-		if (StrCaseCmp(bones[i].name, name) == 0)
-			return i;
-	}
-
-	return -1;
+    mstudiobone_t* bones = (mstudiobone_t*)((byte*)m_pStudioHeader +
+        m_pStudioHeader->boneindex);
+    for (int i = 0; i < m_pStudioHeader->numbones; ++i)
+    {
+        if (StrCaseCmp(bones[i].name, name) == 0)
+            return i;
+    }
+    return -1;
 }
 
 
@@ -228,10 +255,6 @@ void CGameStudioModelRenderer::StudioDrawBurnSprites()
 
 	// Check effect flag.
 	if ((m_pCurrentEntity->curstate.effects & EF_SNIPERLASER) == 0)
-		return;
-
-	// Check bone transforms.
-	if (!m_plighttransform || !m_pStudioHeader)
 		return;
 
 	static const char* boneNames[] =
@@ -368,9 +391,13 @@ void CGameStudioModelRenderer::StudioDrawBurnSprites()
 	int b = 10 + (int)(15.0f * (0.5f + 0.5f * sin(t * 1.7f)));
 
 	bone = StudioFindBone(boneNames[2]);
+	if (bone < 0 || bone >= m_pStudioHeader->numbones || bone >= MAXSTUDIOBONES)
+		return;
+
 	center[0] = (*m_plighttransform)[bone][0][3];
 	center[1] = (*m_plighttransform)[bone][1][3];
 	center[2] = (*m_plighttransform)[bone][2][3];
+
 	dlight_t *dl = gEngfuncs.pEfxAPI->CL_AllocDlight(m_pCurrentEntity->index);
 	dl->origin = center;
 	dl->die = gEngfuncs.GetClientTime() + 0.05f;
@@ -430,9 +457,37 @@ void CGameStudioModelRenderer::StudioDrawGeometricStudioDecals()
     // Lifetime maintenance is global storage work: do it once per client frame,
     // not once for every Studio model rendered in that frame.
     static float s_lastMaintenanceTime = -1.0e30f;
+    // Client time can jump backwards on map changes, demos or time resets.
+    // Old timestamps would otherwise keep fragments/impacts alive incorrectly.
+    if (now < s_lastMaintenanceTime)
+    {
+        memset(g_BDImpacts, 0, sizeof(g_BDImpacts));
+        for (int i = 0; i < g_BDFragmentCount; ++i)
+            SD_ClearFragment(g_BDFragments[i]);
+        g_BDFragmentCount = 0;
+        g_BDFragmentOverwriteIndex = 0;
+        g_BDImpactWrite = 0;
+    }
+
     if (now != s_lastMaintenanceTime)
     {
         const int oldFragmentCount = g_BDFragmentCount;
+        int liveCount = 0;
+        for (int i = 0; i < oldFragmentCount; ++i)
+        {
+            const studio_decal_fragment_t& f = g_BDFragments[i];
+            const float age = now - f.spawnTime;
+            if (f.active && f.lifeTime > 0.0f && age >= 0.0f && age < f.lifeTime)
+                ++liveCount;
+        }
+
+        // Rotate only when something will actually be removed. This restores
+        // chronological FIFO order before compaction without an extra 4096-item
+        // scratch array and avoids an O(n) rotation on ordinary frames.
+        if (liveCount != oldFragmentCount &&
+            oldFragmentCount == STUDIO_DECAL_MAX_FRAGMENTS)
+            BD_RotateOldestFragmentToFront();
+
         int write = 0;
         for (int i = 0; i < g_BDFragmentCount; ++i)
         {
@@ -528,27 +583,13 @@ void CGameStudioModelRenderer::StudioDrawGeometricStudioDecals()
             mstudiomodel_t* directModel = (mstudiomodel_t*)(headerBase + bp->modelindex) + selected;
             ++directModels;
 
-            // Prefer the engine-selected model when its pointer is inside this header;
-            // otherwise use the independently selected bodygroup model.
-            mstudiomodel_t* chosen = (mstudiomodel_t*)apiSubModel;
-            const byte* chosenBytes = (const byte*)chosen;
-            bool apiPointerOK = chosen && chosenBytes >= headerBase &&
-                (unsigned int)(chosenBytes - headerBase) <= (unsigned int)m_pStudioHeader->length &&
-                sizeof(mstudiomodel_t) <= (unsigned int)m_pStudioHeader->length - (unsigned int)(chosenBytes - headerBase);
-            if (!apiPointerOK) chosen = directModel;
-
-            // Resolve the chosen pointer back to its index in this bodypart's model array.
-            // This records the actual submodel captured, including the engine API choice.
-            int chosenModelIndex = selected;
-            const byte* modelArray = headerBase + bp->modelindex;
-            const byte* chosenModelBytes = (const byte*)chosen;
-            const unsigned int modelArrayBytes = (unsigned int)bp->nummodels * sizeof(mstudiomodel_t);
-            if (chosenModelBytes >= modelArray &&
-                (unsigned int)(chosenModelBytes - modelArray) < modelArrayBytes &&
-                ((unsigned int)(chosenModelBytes - modelArray) % sizeof(mstudiomodel_t)) == 0)
-            {
-                chosenModelIndex = (int)((unsigned int)(chosenModelBytes - modelArray) / sizeof(mstudiomodel_t));
-            }
+            // The API pointer is trusted only if it is exactly the independently
+            // resolved model selected by this entity's body/base value. Merely
+            // pointing somewhere inside the Studio blob is not sufficient.
+            mstudiomodel_t* apiModel = (mstudiomodel_t*)apiSubModel;
+            const bool apiPointerOK = (apiModel == directModel);
+            mstudiomodel_t* chosen = apiPointerOK ? apiModel : directModel;
+            const int chosenModelIndex = selected;
             context.currentBodyPartIndex = bodyPart;
             context.currentSubModelIndex = chosenModelIndex;
             SD_CaptureStudioSubModel(context, chosen);
@@ -616,29 +657,11 @@ void CGameStudioModelRenderer::StudioDrawGeometricStudioDecals()
         }
     }
 
-    // Avoid even calculating Studio lighting or touching OpenGL for entities
-    // that do not own any currently visible decal fragments.
-    bool hasVisibleDecals = false;
-    for (int i = 0; i < g_BDFragmentCount; ++i)
-    {
-        const studio_decal_fragment_t& fragment = g_BDFragments[i];
-        if (!fragment.active || fragment.entityIndex != entityIndex ||
-            fragment.ownerModel != m_pCurrentEntity->model ||
-            fragment.bodyPartIndex < 0 || fragment.bodyPartIndex >= bodyPartCount ||
-            selectedModels[fragment.bodyPartIndex] != fragment.subModelIndex)
-            continue;
-        float testAlpha = 0.0f;
-        if (SD_UpdateFragmentLife(g_BDFragments[i], now, testAlpha))
-        {
-            hasVisibleDecals = true;
-            break;
-        }
-    }
-    if (!hasVisibleDecals)
-        return;
-
-#if (STUDIO_DECAL_DEBUG_MASK & 2)
-    // Debug wireframes must be emitted outside the decal GL_TRIANGLES batch.
+    // Collect visible fragments and their current alpha in one pass. The same
+    // compact index list is reused by optional diagnostics and the GL draw pass.
+    int visibleFragmentIndices[STUDIO_DECAL_MAX_FRAGMENTS];
+    float visibleFragmentAlphas[STUDIO_DECAL_MAX_FRAGMENTS];
+    int visibleFragmentCount = 0;
     for (int i = 0; i < g_BDFragmentCount; ++i)
     {
         studio_decal_fragment_t& fragment = g_BDFragments[i];
@@ -647,9 +670,22 @@ void CGameStudioModelRenderer::StudioDrawGeometricStudioDecals()
             fragment.bodyPartIndex < 0 || fragment.bodyPartIndex >= bodyPartCount ||
             selectedModels[fragment.bodyPartIndex] != fragment.subModelIndex)
             continue;
-        float debugAlpha = 0.0f;
-        if (!SD_UpdateFragmentLife(fragment, now, debugAlpha))
+
+        float alpha = 0.0f;
+        if (!SD_UpdateFragmentLife(fragment, now, alpha))
             continue;
+        visibleFragmentIndices[visibleFragmentCount] = i;
+        visibleFragmentAlphas[visibleFragmentCount] = alpha;
+        ++visibleFragmentCount;
+    }
+    if (visibleFragmentCount == 0)
+        return;
+
+#if (STUDIO_DECAL_DEBUG_MASK & 2)
+    // Debug wireframes must be emitted outside the decal GL_TRIANGLES batch.
+    for (int n = 0; n < visibleFragmentCount; ++n)
+    {
+        studio_decal_fragment_t& fragment = g_BDFragments[visibleFragmentIndices[n]];
         SD_DebugBeginOverlay();
         SD_DebugDrawFragment(fragment, m_pbonetransform);
         SD_DebugEndOverlay();
@@ -661,26 +697,13 @@ void CGameStudioModelRenderer::StudioDrawGeometricStudioDecals()
     if (!SD_BeginStudioDecalBatch())
         return;
 
-    for (int i = 0; i < g_BDFragmentCount; ++i)
+    for (int n = 0; n < visibleFragmentCount; ++n)
     {
-        studio_decal_fragment_t& fragment = g_BDFragments[i];
-        if (!fragment.active || fragment.entityIndex != entityIndex ||
-            fragment.ownerModel != m_pCurrentEntity->model)
-            continue;
-
-        // Bodygroup changes do not destroy decals. They only hide fragments whose
-        // source submodel is not currently selected by this entity's body value.
-        if (fragment.bodyPartIndex < 0 || fragment.bodyPartIndex >= bodyPartCount ||
-            selectedModels[fragment.bodyPartIndex] != fragment.subModelIndex)
-            continue;
-
-        float alpha = 0.0f;
-        if (!SD_UpdateFragmentLife(fragment, now, alpha))
-            continue;
+        studio_decal_fragment_t& fragment = g_BDFragments[visibleFragmentIndices[n]];
         SD_DebugLogDrawSample(fragment, m_pbonetransform);
-        // The GL state and primitive batch are shared by all fragments for this
-        // entity. OpenGL calls inside the loop now only submit vertex data.
-		SD_DrawDecalFragmentGL(fragment, m_pbonetransform, alpha, decalLightScale);
+        // All fragments share one OpenGL batch and one visibility/lifetime pass.
+        SD_DrawDecalFragmentGL(fragment, m_pbonetransform,
+            visibleFragmentAlphas[n], decalLightScale);
     }
     SD_EndStudioDecalBatch();
 }

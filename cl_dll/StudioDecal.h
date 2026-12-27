@@ -44,14 +44,6 @@ struct studio_decal_vertex_t
     float u, v;
 };
 
-struct studio_decal_triangle_t
-{
-    unsigned short vertex[3];
-    unsigned char bone[3];
-    studio_decal_vertex_t polygon[STUDIO_DECAL_MAX_POLY_VERTS];
-    unsigned char polygonCount;
-};
-
 struct studio_decal_clip_vertex_t
 {
     float p[3];       // World-space point at decal creation time.
@@ -137,15 +129,6 @@ static inline bool SD_BuildTriangleFragment(const float tri[3][3],const float hi
 
 static inline void SD_TransformPoint(const float m[3][4],const float p[3],float o[3])
 { for(int r=0;r<3;r++) o[r]=m[r][0]*p[0]+m[r][1]*p[1]+m[r][2]*p[2]+m[r][3]; }
-
-// mtx = StudioGetBoneTransform() array: [MAXSTUDIOBONES][3][4].
-static inline void SD_EvaluateBarycentric(const float source[3][3],const unsigned char bone[3],
-    float (*mtx)[MAXSTUDIOBONES][3][4],const float bary[3],float out[3])
-{
-    float world[3][3];
-    for(int i=0;i<3;i++) SD_TransformPoint((*mtx)[bone[i]],source[i],world[i]);
-    for(int k=0;k<3;k++) out[k]=world[0][k]*bary[0]+world[1][k]*bary[1]+world[2][k]*bary[2];
-}
 
 struct studio_decal_fragment_t
 {
@@ -480,8 +463,14 @@ static inline bool SD_CaptureOneStudioTriangle(
     float captureArea = 0.0f;
     if (!SD_CapturePolygonMetrics(world, polygon, polygonCount, captureCenter, &captureArea))
         return false;
-    if (captureArea < 1.0e-4f && c.stats)
-        ++c.stats->degeneratePolygons;
+    // Reject near-zero-area clipped polygons: they produce unstable or
+    // invisible triangles and can waste fragment slots. Keep the threshold
+    // deliberately small because captureArea is measured in world units².
+    if (captureArea < 1.0e-4f)
+    {
+        if (c.stats) ++c.stats->degeneratePolygons;
+        return false;
+    }
 
     // Test the actual clipped polygon against a finite slab around the impact
     // plane. Signed distance is linear over the polygon, so its vertex min/max
@@ -853,7 +842,7 @@ static void SD_EndStudioDecalBatch()
 // This is evaluated during the entity's Studio pass, so dynamic/entity lighting
 // is current. The decal texture is multiplied by this factor instead of being
 // drawn at full unlit intensity.
-static float SD_GetCurrentStudioLightScale(cl_entity_t* entity, engine_studio_api_t IEngineStudio)
+static float SD_GetCurrentStudioLightScale(cl_entity_t* entity, const engine_studio_api_t& IEngineStudio)
 {
 	if (!entity)
 		return 1.0f;
