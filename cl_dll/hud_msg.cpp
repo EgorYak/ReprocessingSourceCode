@@ -150,7 +150,7 @@ bool CHud::MsgFunc_Weapons(const char* pszName, int iSize, void* pbuf)
 
 	return true;
 }
-//RENDERERS START
+
 #include "com_model.h"
 #include "studio.h"
 #include "entity_state.h"
@@ -193,9 +193,7 @@ int CHud::MsgFunc_StudioDecal(const char *pszName, int iSize, void *pbuf)
 	if (!pEntity)
 		return 1;
 
-	//g_StudioRenderer.StudioDecalForEntity(pos, normal, decalType, pEntity);
-	//g_StudioRenderer.Decals_Add(entindex, pos, normal, decalType);
-	R_AddBloodDecal(
+	R_AddStudioDecal(
 		entindex,
 		pos,
 		normal,
@@ -205,7 +203,6 @@ int CHud::MsgFunc_StudioDecal(const char *pszName, int iSize, void *pbuf)
 
 	return 1;
 }
-//RENDERERS END
 
 int CHud::MsgFunc_PlayMP3(const char *pszName, int iSize, void *pbuf) //AJH -Killar MP3
 {

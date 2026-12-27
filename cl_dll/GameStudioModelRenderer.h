@@ -24,11 +24,11 @@ public:
 protected:
 	int StudioFindBone(const char* name);
 	void StudioDrawBurnSprites();
-	void StudioDrawGeometricBloodDecals();
+	void StudioDrawGeometricStudioDecals();
 
 };
 
-void R_AddBloodDecal(
+void R_AddStudioDecal(
 	int entityIndex,
 	const float* position,
 	const float* normal,
