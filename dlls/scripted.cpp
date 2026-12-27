@@ -1257,7 +1257,7 @@ void CFurniture::Spawn()
 	//	pev->nextthink += 1.0;
 	//	SetThink (WalkMonsterDelay);
 
-	if (FBitSet(pev->spawnflags, 16))
+	if (pev->spawnflags & 16)
 	{
 		SetBits(pev->flags, FL_NO_FAIL_ON_GROUND);
 		pev->movetype = MOVETYPE_NOCLIP;
@@ -1484,9 +1484,9 @@ void CModelCamera::FollowTarget()
 			m_hPlayer->pev->angles = m_hTarget->pev->angles;// + m_hTarget->pev->view_ofs;
 			*/
 		}
-		if (!FBitSet(pev->spawnflags, SF_MONSTER_HITMONSTERCLIP))
+		if (!FBitSet(pev->spawnflags, 4))
 		{
-			player->pev->effects &= EF_NODRAW;
+			player->pev->effects &= ~EF_NODRAW;
 		}
 		return;
 	}

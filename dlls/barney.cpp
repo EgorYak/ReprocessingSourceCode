@@ -1481,6 +1481,15 @@ void CDeadMonster::Spawn()
 	pev->sequence = 0;
 	m_bloodColor = m_iBlood;
 
+	/*
+	ALERT(at_console, "pev->spawnflags = %d %s\n", pev->spawnflags, STRING(pev->targetname));
+	if (pev->spawnflags & 16)
+	{
+		SetBits(pev->flags, FL_NO_FAIL_ON_GROUND);
+		pev->movetype = MOVETYPE_NOCLIP;
+	}
+	*/
+
 	MonsterInitDead();
 
 	pev->sequence = m_iPose;
@@ -1500,12 +1509,6 @@ void CDeadMonster::Spawn()
 	pev->framerate = 0.0;
 	pev->frame = m_iframe;
 	UTIL_SetSize(pev, g_vecZero, g_vecZero);
-
-	if (FBitSet(pev->spawnflags, 16))
-	{
-		SetBits(pev->flags, FL_NO_FAIL_ON_GROUND);
-		pev->movetype = MOVETYPE_NOCLIP;
-	}
 }
 
 class CWashington : public CBarney

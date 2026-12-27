@@ -407,6 +407,8 @@ V_CalcViewRoll
 Roll is induced by movement and damage
 ==============
 */
+extern int g_iDrawLegs;
+
 void V_CalcViewRoll(struct ref_params_s* pparams)
 {
 	//extern cvar_t *cl_rollspeed;
@@ -425,6 +427,18 @@ void V_CalcViewRoll(struct ref_params_s* pparams)
 
 	if (pparams->health <= 0 && (pparams->viewheight[2] != 0))
 	{
+		if (gDeadCameraOrg != g_vecZero && !g_iDrawLegs && !CL_IsThirdPerson())
+		{
+			IN_DeactivateMouse();
+			VectorCopy(gDeadCameraOrg, pparams->vieworg);
+			VectorCopy(gDeadCameraAng, pparams->viewangles);
+			//gEngfuncs.Con_Printf("result = %f, %f, %f = angles\n", gDeadCameraAng[0], gDeadCameraAng[1], gDeadCameraAng[2]);
+		}
+		else
+		{
+			gDeadCameraOrg = g_vecZero;
+			gDeadCameraAng = g_vecZero;
+		}
 		// only roll the view if the player is dead and the viewheight[2] is nonzero
 		// this is so deadcam in multiplayer will work.
 		pparams->viewangles[ROLL] = 80; // dead view angle
@@ -627,8 +641,6 @@ V_CalcRefdef
 
 ==================
 */
-extern int g_iDrawLegs;
-
 void V_CalcNormalRefdef(struct ref_params_s* pparams)
 {
 	cl_entity_t *ent, *view;
@@ -1206,21 +1218,6 @@ void V_CalcNormalRefdef(struct ref_params_s* pparams)
 	{
 		gCutsceneCameraOrg = g_vecZero;
 		gCutsceneCameraAng = g_vecZero;
-	}
-	cl_entity_t* player;
-	player = gEngfuncs.GetEntityByIndex(pparams->viewentity);
-	bool player_dead = (player->index == gEngfuncs.GetLocalPlayer()->index && gHUD.m_Health.m_iHealth == 0);
-	if (player_dead && gDeadCameraOrg != g_vecZero && !g_iDrawLegs && !CL_IsThirdPerson())
-	{
-		IN_DeactivateMouse();
-		VectorCopy(gDeadCameraOrg, pparams->vieworg);
-		VectorCopy(gDeadCameraAng, pparams->viewangles);
-		//gEngfuncs.Con_Printf("result = %f, %f, %f = angles\n", gDeadCameraAng[0], gDeadCameraAng[1], gDeadCameraAng[2]);
-	}
-	else
-	{
-		gDeadCameraOrg = g_vecZero;
-		gDeadCameraAng = g_vecZero;
 	}
 	lasttime = pparams->time;
 
