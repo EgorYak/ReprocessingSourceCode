@@ -420,6 +420,20 @@ void V_CalcViewRoll(struct ref_params_s* pparams)
 	if (!viewentity)
 		return;
 
+	if (pparams->health <= 0 && gDeadCameraOrg != g_vecZero && !g_iDrawLegs && !CL_IsThirdPerson())
+	{
+		IN_DeactivateMouse();
+		VectorCopy(gDeadCameraOrg, pparams->vieworg);
+		VectorCopy(gDeadCameraAng, pparams->viewangles);
+		//gEngfuncs.Con_Printf("result = %f, %f, %f = angles\n", gDeadCameraAng[0], gDeadCameraAng[1], gDeadCameraAng[2]);
+		return;
+	}
+	else
+	{
+		gDeadCameraOrg = g_vecZero;
+		gDeadCameraAng = g_vecZero;
+	}
+
 	side = V_CalcRoll(viewentity->angles, pparams->simvel, cl_rollangle->value, cl_rollspeed->value);
 
 	pparams->viewangles[ROLL] += side;
@@ -427,18 +441,6 @@ void V_CalcViewRoll(struct ref_params_s* pparams)
 
 	if (pparams->health <= 0 && (pparams->viewheight[2] != 0))
 	{
-		if (gDeadCameraOrg != g_vecZero && !g_iDrawLegs && !CL_IsThirdPerson())
-		{
-			IN_DeactivateMouse();
-			VectorCopy(gDeadCameraOrg, pparams->vieworg);
-			VectorCopy(gDeadCameraAng, pparams->viewangles);
-			//gEngfuncs.Con_Printf("result = %f, %f, %f = angles\n", gDeadCameraAng[0], gDeadCameraAng[1], gDeadCameraAng[2]);
-		}
-		else
-		{
-			gDeadCameraOrg = g_vecZero;
-			gDeadCameraAng = g_vecZero;
-		}
 		// only roll the view if the player is dead and the viewheight[2] is nonzero
 		// this is so deadcam in multiplayer will work.
 		pparams->viewangles[ROLL] = 80; // dead view angle
