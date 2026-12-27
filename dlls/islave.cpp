@@ -588,6 +588,9 @@ bool CISlave::CheckRangeAttack2(float flDot, float flDist)
 void CISlave::StartTask(Task_t* pTask)
 {
 	ClearBeams();
+	// a hack to prevent vortigaunts running with beams caused by dangling events from the attack animation
+	if (pTask->iTask == TASK_WAIT_FOR_MOVEMENT)
+		m_IdealActivity = ACT_IDLE;
 
 	CSquadMonster::StartTask(pTask);
 }

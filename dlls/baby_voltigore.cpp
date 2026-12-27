@@ -117,6 +117,7 @@ public:
 	float	m_flNextSpeakTime;
 	float	m_flNextWordTime;
 	int		m_iLastWord;
+	int		m_iPitch;
 
 	bool m_fDeathCharge;
 	float m_flDeathStartTime;
@@ -132,6 +133,7 @@ TYPEDESCRIPTION	COFBabyVoltigore::m_SaveData[] =
 	DEFINE_FIELD( COFBabyVoltigore, m_flNextSpeakTime, FIELD_TIME ),
 	DEFINE_FIELD( COFBabyVoltigore, m_flNextWordTime, FIELD_TIME ),
 	DEFINE_FIELD( COFBabyVoltigore, m_iLastWord, FIELD_INTEGER ),
+	DEFINE_FIELD(COFBabyVoltigore, m_iPitch, FIELD_INTEGER),
 };
 
 IMPLEMENT_SAVERESTORE( COFBabyVoltigore, CSquadMonster );
@@ -291,7 +293,7 @@ void COFBabyVoltigore :: AlertSound ()
 {
 	StopTalking();
 
-	EMIT_SOUND_DYN( ENT(pev), CHAN_VOICE, pAlertSounds[RANDOM_LONG(0,ARRAYSIZE(pAlertSounds)-1)], 1.0, ATTN_NORM, 0, 180 );
+	EMIT_SOUND_DYN( ENT(pev), CHAN_VOICE, pAlertSounds[RANDOM_LONG(0,ARRAYSIZE(pAlertSounds)-1)], 1.0, ATTN_NORM, 0, m_iPitch);
 }
 
 //=========================================================
@@ -301,7 +303,7 @@ void COFBabyVoltigore::AttackSound()
 {
 	StopTalking();
 
-	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, pAttackSounds[ RANDOM_LONG( 0, ARRAYSIZE( pAttackSounds ) - 1 ) ], 1.0, ATTN_NORM, 0, 180 );
+	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, pAttackSounds[ RANDOM_LONG( 0, ARRAYSIZE( pAttackSounds ) - 1 ) ], 1.0, ATTN_NORM, 0, m_iPitch);
 }
 
 //=========================================================
@@ -374,9 +376,9 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		switch( RANDOM_LONG( 0, 2 ) )
 		{
 			// left foot
-		case 0:	EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "voltigore/voltigore_footstep1.wav", 1, ATTN_IDLE, 0, 130 );	break;
-		case 1:	EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "voltigore/voltigore_footstep2.wav", 1, ATTN_IDLE, 0, 130 );	break;
-		case 2: EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "voltigore/voltigore_footstep3.wav", 1, ATTN_IDLE, 0, 130 );	break;
+		case 0:	EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "voltigore/voltigore_footstep1.wav", 1, ATTN_IDLE, 0, m_iPitch);	break;
+		case 1:	EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "voltigore/voltigore_footstep2.wav", 1, ATTN_IDLE, 0, m_iPitch);	break;
+		case 2: EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "voltigore/voltigore_footstep3.wav", 1, ATTN_IDLE, 0, m_iPitch);	break;
 		}
 		break;
 
@@ -396,7 +398,7 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 					pHurt->pev->velocity = pHurt->pev->velocity + gpGlobals->v_right * 250;
 				}
 
-				EMIT_SOUND_DYN ( ENT(pev), CHAN_WEAPON, pAttackHitSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackHitSounds)-1) ], 1.0, ATTN_IDLE, 0, 130 );
+				EMIT_SOUND_DYN ( ENT(pev), CHAN_WEAPON, pAttackHitSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackHitSounds)-1) ], 1.0, ATTN_IDLE, 0, m_iPitch);
 
 				Vector vecArmPos, vecArmAng;
 				GetAttachment( 0, vecArmPos, vecArmAng );
@@ -405,7 +407,7 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			else
 			{
 				// Play a random attack miss sound
-				EMIT_SOUND_DYN ( ENT(pev), CHAN_WEAPON, pAttackMissSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackMissSounds)-1) ], 1.0, ATTN_IDLE, 0, 130 );
+				EMIT_SOUND_DYN ( ENT(pev), CHAN_WEAPON, pAttackMissSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackMissSounds)-1) ], 1.0, ATTN_IDLE, 0, m_iPitch);
 			}
 		}
 		break;
@@ -435,7 +437,7 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			else
 			{
 				// Play a random attack miss sound
-				EMIT_SOUND_DYN ( ENT(pev), CHAN_WEAPON, pAttackMissSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackMissSounds)-1) ], 1.0, ATTN_IDLE, 0, 130 );
+				EMIT_SOUND_DYN ( ENT(pev), CHAN_WEAPON, pAttackMissSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackMissSounds)-1) ], 1.0, ATTN_IDLE, 0, m_iPitch);
 			}
 		}
 		break;
@@ -444,8 +446,8 @@ void COFBabyVoltigore :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		switch( RANDOM_LONG( 0, 1 ) )
 		{
 			// left foot
-		case 0:	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, "voltigore/voltigore_run_grunt1.wav", 1, ATTN_NORM, 0, 180 );	break;
-		case 1:	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, "voltigore/voltigore_run_grunt2.wav", 1, ATTN_NORM, 0, 180 );	break;
+		case 0:	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, "voltigore/voltigore_run_grunt1.wav", 1, ATTN_NORM, 0, m_iPitch);	break;
+		case 1:	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, "voltigore/voltigore_run_grunt2.wav", 1, ATTN_NORM, 0, m_iPitch);	break;
 		}
 		break;
 
@@ -482,6 +484,7 @@ void COFBabyVoltigore :: Spawn()
 	m_flNextBeamAttackCheck = gpGlobals->time;
 	m_fDeathCharge = false;
 	m_flDeathStartTime = gpGlobals->time;
+	m_iPitch = 130;
 
 	MonsterInit();
 }
@@ -1147,7 +1150,7 @@ void COFSmallVoltigore::HandleAnimEvent(MonsterEvent_t *pEvent)
 				pHurt->pev->velocity = pHurt->pev->velocity + gpGlobals->v_right * 250;
 			}
 
-			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackHitSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackHitSounds) - 1)], 1.0, ATTN_IDLE, 0, m_iPitch);
 
 			Vector vecArmPos, vecArmAng;
 			GetAttachment(0, vecArmPos, vecArmAng);
@@ -1156,7 +1159,7 @@ void COFSmallVoltigore::HandleAnimEvent(MonsterEvent_t *pEvent)
 		else
 		{
 			// Play a random attack miss sound
-			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackMissSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackMissSounds) - 1)], 1.0, ATTN_IDLE, 0, m_iPitch);
 		}
 	}
 	break;
@@ -1177,7 +1180,7 @@ void COFSmallVoltigore::HandleAnimEvent(MonsterEvent_t *pEvent)
 				pHurt->pev->velocity = pHurt->pev->velocity + gpGlobals->v_right * -250;
 			}
 
-			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackHitSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackHitSounds) - 1)], 1.0, ATTN_IDLE, 0, m_iPitch);
 
 			Vector vecArmPos, vecArmAng;
 			GetAttachment(0, vecArmPos, vecArmAng);
@@ -1186,7 +1189,7 @@ void COFSmallVoltigore::HandleAnimEvent(MonsterEvent_t *pEvent)
 		else
 		{
 			// Play a random attack miss sound
-			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackMissSounds) - 1)], 1.0, ATTN_IDLE, 0, 130);
+			EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackMissSounds) - 1)], 1.0, ATTN_IDLE, 0, m_iPitch);
 		}
 	}
 	break;
@@ -1224,6 +1227,7 @@ void COFSmallVoltigore::Spawn()
 	m_flNextBeamAttackCheck = gpGlobals->time;
 	m_fDeathCharge = false;
 	m_flDeathStartTime = gpGlobals->time;
+	m_iPitch = 110;
 
 	MonsterInit();
 }
