@@ -658,7 +658,7 @@ void CGameStudioModelRenderer::StudioDrawGeometricStudioDecals()
 
     // Studio lighting is queried only when this entity actually has decals.
     const float decalLightScale = SD_GetCurrentStudioLightScale(m_pCurrentEntity, IEngineStudio);
-    if (!SD_BeginStudioDecalBatch(decalLightScale))
+    if (!SD_BeginStudioDecalBatch())
         return;
 
     for (int i = 0; i < g_BDFragmentCount; ++i)

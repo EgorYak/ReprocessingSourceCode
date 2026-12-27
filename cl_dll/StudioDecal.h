@@ -780,7 +780,7 @@ static bool SD_CreateDecalTexture()
 }
 
 // Begin one batch for all decals belonging to the currently rendered entity.
-static bool SD_BeginStudioDecalBatch(float lightScale)
+static bool SD_BeginStudioDecalBatch()
 {
     if (!SD_CreateDecalTexture())
         return false;
@@ -798,8 +798,6 @@ static bool SD_BeginStudioDecalBatch(float lightScale)
     glPolygonOffset(-1.0f, -1.0f);
     glDepthMask(0);
     glDisable(GL_CULL_FACE);
-    if (lightScale < 0.0f) lightScale = 0.0f;
-    if (lightScale > 1.0f) lightScale = 1.0f;
 
     // GL_TRIANGLES allows every clipped polygon to be emitted into this single
     // immediate-mode batch without ending/restarting GL for each fragment.
