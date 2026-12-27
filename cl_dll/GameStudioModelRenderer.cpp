@@ -254,7 +254,7 @@ void CGameStudioModelRenderer::StudioDrawBurnSprites()
 		return;
 
 	// Check effect flag.
-	if ((m_pCurrentEntity->curstate.effects & EF_SNIPERLASER) == 0)
+	if ((m_pCurrentEntity->curstate.effects & EF_BURNING) == 0)
 		return;
 
 	static const char* boneNames[] =

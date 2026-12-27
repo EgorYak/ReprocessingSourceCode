@@ -41,7 +41,7 @@
 
 // UNDONE: Do we need these?
 #define FL_CHILD (1 << 17)
-#define FL_IMMUNE_SLIME (1 << 18)
+#define FL_NO_FAIL_ON_GROUND (1 << 18)
 #define FL_IMMUNE_LAVA (1 << 19)
 
 #define FL_PROXY (1 << 20)		  // This is a spectator proxy
@@ -111,7 +111,7 @@
 #define EF_LIGHT 64			// rocket flare glow sprite
 #define EF_NODRAW 128		// don't draw entity
 #define EF_NIGHTVISION 256	// player nightvision
-#define EF_SNIPERLASER 512	// sniper laser effect
+#define EF_BURNING 512	// Burning
 #define EF_FIBERCAMERA 1024 // fiber camera
 
 

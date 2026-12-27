@@ -1259,6 +1259,7 @@ void CFurniture::Spawn()
 
 	if (FBitSet(pev->spawnflags, 16))
 	{
+		SetBits(pev->flags, FL_NO_FAIL_ON_GROUND);
 		pev->movetype = MOVETYPE_NOCLIP;
 		SET_SIZE(ENT(pev), g_vecZero, g_vecZero);
 		pev->solid = SOLID_NOT;

@@ -455,7 +455,7 @@ void CZombie::Spawn()
 
 	if (pev->spawnflags & SF_BURNING)
 	{
-		pev->effects |= EF_SNIPERLASER;
+		pev->effects |= EF_BURNING;
 	}
 }
 

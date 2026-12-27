@@ -1501,8 +1501,11 @@ void CDeadMonster::Spawn()
 	pev->frame = m_iframe;
 	UTIL_SetSize(pev, g_vecZero, g_vecZero);
 
-	//if (FBitSet(pev->spawnflags, 16))
-	//	pev->movetype = MOVETYPE_NOCLIP;
+	if (FBitSet(pev->spawnflags, 16))
+	{
+		SetBits(pev->flags, FL_NO_FAIL_ON_GROUND);
+		pev->movetype = MOVETYPE_NOCLIP;
+	}
 }
 
 class CWashington : public CBarney

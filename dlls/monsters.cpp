@@ -2641,7 +2641,7 @@ void CBaseMonster::StartMonster()
 	}
 
 	// Raise monster off the floor one unit, then drop to floor
-	if (pev->movetype != MOVETYPE_FLY && !FBitSet(pev->spawnflags, SF_MONSTER_FALL_TO_GROUND))
+	if (!FBitSet(pev->flags, FL_NO_FAIL_ON_GROUND) && pev->movetype != MOVETYPE_FLY && !FBitSet(pev->spawnflags, SF_MONSTER_FALL_TO_GROUND))
 	{
 		pev->origin.z += 1;
 		DROP_TO_FLOOR(ENT(pev));
