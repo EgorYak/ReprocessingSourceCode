@@ -1624,6 +1624,7 @@ public:
 	void Precache() override;
 
 	int Classify() override;
+	void Killed(entvars_t* pevAttacker, int iGib) override;
 	void HandleAnimEvent(MonsterEvent_t* pEvent) override;
 
 	void PainSound() override;
@@ -1681,6 +1682,19 @@ const char* CShowelGrunt::pPainSounds[] =
 };
 
 LINK_ENTITY_TO_CLASS(monster_human_grunt_melee, CShowelGrunt);
+
+void CShowelGrunt::Killed(entvars_t* pevAttacker, int iGib)
+{
+	Vector vecGunPos;
+	Vector vecGunAngles;
+
+	pev->body = 1;
+
+	GetAttachment(0, vecGunPos, vecGunAngles);
+
+	CBaseEntity* pGun = DropItem("weapon_showel", vecGunPos, vecGunAngles);
+	CBaseMonster::Killed(pevAttacker, iGib);
+}
 
 //=========================================================
 // Spawn
