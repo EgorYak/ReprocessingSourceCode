@@ -291,6 +291,7 @@ void CHassault::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDi
 
 		if (pev->health <= flDamage * gSkillData.monHead && flDamage >= 10 && !m_bHeadshot)
 		{
+			SetBits(bitsDamageType, DMG_NEVERGIB);
 			pev->health = -flDamage;
 			SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 
@@ -313,6 +314,7 @@ bool CHassault::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, floa
 
 	if (!m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
+		SetBits(bitsDamageType, DMG_NEVERGIB);
 		pev->health = -flDamage;
 		SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 

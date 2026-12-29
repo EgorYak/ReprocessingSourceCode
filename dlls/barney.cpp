@@ -521,6 +521,7 @@ bool CBarney::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, float 
 {
 	if ((!strcmp(STRING(pev->model), "models/barney.mdl") || !strcmp(STRING(pev->model), "models/agent.mdl")) && !m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
+		SetBits(bitsDamageType, DMG_NEVERGIB);
 		pev->health = -flDamage;
 		if (!strcmp(STRING(pev->model), "models/barney.mdl"))
 			SetBodygroup(BARNEY_HEAD_GROUP, HEAD_SHOT);
@@ -669,6 +670,7 @@ void CBarney::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecDir,
 
 		if (pev->health <= flDamage * gSkillData.monHead && flDamage >= 10 && !m_bHeadshot)
 		{
+			SetBits(bitsDamageType, DMG_NEVERGIB);
 			pev->health = -flDamage;
 			if (!strcmp(STRING(pev->model), "models/barney.mdl"))
 				SetBodygroup(BARNEY_HEAD_GROUP, HEAD_SHOT);
@@ -1311,6 +1313,7 @@ bool CEvilBarney::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, fl
 {
 	if ((!strcmp(STRING(pev->model), "models/barney.mdl") || !strcmp(STRING(pev->model), "models/agent.mdl")) && !m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
+		SetBits(bitsDamageType, DMG_NEVERGIB);
 		pev->health = -flDamage;
 		if (!strcmp(STRING(pev->model), "models/barney.mdl"))
 			SetBodygroup(BARNEY_HEAD_GROUP, HEAD_SHOT);

@@ -785,6 +785,7 @@ void CScientist::TraceAttack(entvars_t* pevAttacker, float flDamage, Vector vecD
 
 		if (pev->health <= flDamage * gSkillData.monHead && flDamage >= 10 && !m_bHeadshot)
 		{
+			SetBits(bitsDamageType, DMG_NEVERGIB);
 			pev->health = -flDamage;
 			if (!strcmp(STRING(pev->model), "models/scientist.mdl"))
 				pev->body = NUM_SCIENTIST_HEADS * 2;
@@ -803,6 +804,7 @@ bool CScientist::TakeDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, flo
 {
 	if ((!strcmp(STRING(pev->model), "models/scientist.mdl") || !strcmp(STRING(pev->model), "models/xlabsci.mdl")) && !m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
+		SetBits(bitsDamageType, DMG_NEVERGIB);
 		pev->health = -flDamage;
 		if (!strcmp(STRING(pev->model), "models/scientist.mdl"))
 			pev->body = NUM_SCIENTIST_HEADS*2;

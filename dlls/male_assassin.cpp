@@ -647,6 +647,7 @@ void CMOFAssassin :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector
 
 		if (pev->health <= flDamage * gSkillData.monHead && flDamage >= 10 && !m_bHeadshot)
 		{
+			SetBits(bitsDamageType, DMG_NEVERGIB);
 			pev->health = -flDamage;
 			SetBodygroup(MAssassinBodygroup::Heads, MAssassinHead::Headshot);
 
@@ -671,6 +672,7 @@ bool CMOFAssassin :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker
 
 	if (!m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
+		SetBits(bitsDamageType, DMG_NEVERGIB);
 		pev->health = -flDamage;
 		SetBodygroup(MAssassinBodygroup::Heads, MAssassinHead::Headshot);
 

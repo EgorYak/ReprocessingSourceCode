@@ -245,6 +245,7 @@ bool CHAssassin::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 
 	if (!m_bHeadshot && (pev->health <= flDamage && m_iBuckshotInHead >= 5)) // Hack to handle shotgun shells as each shell is a separate TraceAttack
 	{
+		SetBits(bitsDamageType, DMG_NEVERGIB);
 		pev->health = -flDamage;
 		SetBodygroup(HEAD_GROUP, HEAD_SHOT);
 
